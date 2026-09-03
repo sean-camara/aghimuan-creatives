@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-export type ImageViewerSource = "featured" | "visual-archive" | "projects";
+export type ImageViewerSource = "visual-archive" | "projects";
 
 export type OverlayState =
   | {
@@ -46,7 +46,6 @@ export const parseOverlay = (search: string): OverlayState | null => {
   if (overlay === "image") {
     const source = params.get("source");
     if (
-      source === "featured" ||
       source === "visual-archive" ||
       source === "projects"
     ) {

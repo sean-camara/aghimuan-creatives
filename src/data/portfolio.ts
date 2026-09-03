@@ -6,6 +6,7 @@ export type ProjectCategory =
   | "Wedding"
   | "Commercial"
   | "Fashion"
+  | "Film"
   | "Club"
   | "Airbnb";
 export type ProjectSize = "tall" | "wide" | "standard";
@@ -137,6 +138,15 @@ export const projects: Project[] = [
     size: "wide",
     image: "/assets/project-city-breathes.webp",
     alt: "Performer singing to a crowd under blue and green concert lights",
+  },
+  {
+    id: "pasanin-film",
+    title: "PASANIN",
+    category: "Film",
+    year: "2026",
+    size: "wide",
+    image: "/assets/pasanin-poster.webp",
+    alt: "Red-toned PASANIN short film poster featuring the cast",
   },
   {
     id: "nightlife-energy",
@@ -486,70 +496,6 @@ export const projects: Project[] = [
   },
 ];
 
-const featuredWork = [
-  [
-    "featured-wedding-rings",
-    "Wedding Details",
-    "Wedding",
-    "Wedding rings and hands",
-  ],
-  [
-    "featured-skincare",
-    "Skincare Campaign",
-    "Commercial",
-    "Skincare product campaign",
-  ],
-  [
-    "featured-red-hat",
-    "Fashion Portrait",
-    "Fashion",
-    "Fashion portrait in red",
-  ],
-  [
-    "featured-wedding-garden",
-    "Garden Wedding",
-    "Wedding",
-    "Wedding couple in a garden",
-  ],
-  ["featured-party", "Party Portraits", "Events", "Party portrait"],
-  [
-    "featured-red-lace",
-    "Editorial Fashion",
-    "Fashion",
-    "Fashion portrait in red lace",
-  ],
-  [
-    "featured-red-portrait",
-    "Portrait Session",
-    "Portraits",
-    "Editorial portrait in red",
-  ],
-  [
-    "featured-blue-portrait",
-    "Menswear Portrait",
-    "Portraits",
-    "Editorial portrait in blue",
-  ],
-] as const;
-
-export const featuredProjects: Project[] = featuredWork.map(
-  ([id, title, category, alt]) => ({
-    id,
-    title,
-    category,
-    year: "2026",
-    size: "standard",
-    image: `/assets/${id}.webp`,
-    alt,
-  }),
-);
-
-export const stats = [
-  ["2019", "Freelancing Since"],
-  ["4", "Core Services"],
-  ["2D + 3D", "Animation Skills"],
-  ["2026", "BMA Graduate"],
-] as const;
 export const services = [
   [
     "photography",
@@ -577,16 +523,6 @@ export const socials = [
   ["Facebook", "https://www.facebook.com/AghimuanFilmsProduction"],
   ["Email", "mailto:camarashawnjames@gmail.com"],
 ] as const;
-export const creativeSkills = [
-  "Film planning and narrative development",
-  "Creative direction and concept planning",
-  "Video editing and short-form reels",
-  "Event and nightlife coverage",
-  "Brand identity and visual design",
-  "Graphic layout and presentation design",
-  "Live event photography and video",
-  "Team collaboration and production support",
-];
 export const software: string[] = [
   "Adobe Premiere Pro",
   "Adobe Lightroom",

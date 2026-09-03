@@ -41,6 +41,34 @@
     <title>Aghimuan Creatives — Photography and Video</title>
   </head>
   <body>
+    <noscript>
+      <style>
+        html { background: #151514; scrollbar-color: #77736c #151514; }
+        body { margin: 0; background: #151514; color: #e9e6df; font-family: Arial, sans-serif; }
+        .nojs-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: center; gap: 3rem; padding: 7vw; box-sizing: border-box; }
+        .nojs-logo { width: 132px; height: auto; position: absolute; top: 2rem; left: 7vw; }
+        .nojs-kicker { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #aaa69d; }
+        .nojs-title { margin: 1rem 0; font-family: Georgia, serif; font-size: clamp(4rem, 11vw, 10rem); font-weight: 400; letter-spacing: -.06em; line-height: .84; text-transform: uppercase; }
+        .nojs-copy { max-width: 36rem; color: #c9c5bd; font-size: 1rem; line-height: 1.75; }
+        .nojs-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+        .nojs-actions a { border: 1px solid #77736c; color: #e9e6df; padding: 1rem 1.25rem; text-decoration: none; font-size: .72rem; letter-spacing: .13em; text-transform: uppercase; }
+        .nojs-portrait { width: 100%; max-height: 78vh; object-fit: contain; object-position: bottom; filter: grayscale(1); }
+        @media (max-width: 720px) { .nojs-shell { grid-template-columns: 1fr; padding: 8rem 1.25rem 2rem; } .nojs-title { font-size: clamp(3.6rem, 18vw, 6rem); } .nojs-portrait { max-height: 52vh; order: 2; } }
+      </style>
+      <main class="nojs-shell">
+        <img class="nojs-logo" src="/assets/aghimuan-logo-alpha.webp" alt="Aghimuan Creatives" />
+        <div>
+          <p class="nojs-kicker">Quezon City · Available for freelance work</p>
+          <h1 class="nojs-title" aria-label="Shawn Camara">Shawn<br />Camara</h1>
+          <p class="nojs-copy">Photography, videography, editing, and creative direction for events, nightlife, portraits, brands, cars, and properties.</p>
+          <div class="nojs-actions">
+            <a href="/projects">View projects</a>
+            <a href="mailto:camarashawnjames@gmail.com">Send an inquiry</a>
+          </div>
+        </div>
+        <img class="nojs-portrait" src="/assets/shawn-hero-alpha.webp" alt="Shawn seated in a tailored jacket" />
+      </main>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

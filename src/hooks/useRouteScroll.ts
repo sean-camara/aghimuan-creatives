@@ -9,6 +9,17 @@ const withoutSmoothScrolling = (scroll: () => void) => {
   root.style.scrollBehavior = previousBehavior
 }
 
+const scrollImmediately = (target: number | HTMLElement) => {
+  if (window.aghimuanLenis) {
+    window.aghimuanLenis.scrollTo(target, { immediate: true, force: true })
+    return
+  }
+  withoutSmoothScrolling(() => {
+    if (typeof target === 'number') window.scrollTo({ top: target })
+    else target.scrollIntoView()
+  })
+}
+
 export function useRouteScroll() {
   const { pathname, hash, key } = useLocation()
   const navigationType = useNavigationType()
@@ -42,7 +53,7 @@ export function useRouteScroll() {
     if (!hash) {
       const targetPosition =
         navigationType === 'POP' ? (scrollPositions.current.get(key) ?? 0) : 0
-      withoutSmoothScrolling(() => window.scrollTo({ top: targetPosition }))
+      scrollImmediately(targetPosition)
       return undefined
     }
 
@@ -52,9 +63,14 @@ export function useRouteScroll() {
       if (!target) return
 
       if (navigationType === 'POP') {
-        withoutSmoothScrolling(() => target.scrollIntoView())
+        scrollImmediately(target)
+      } else if (window.aghimuanLenis) {
+        window.aghimuanLenis.scrollTo(target, {
+          duration: 1.05,
+          force: true,
+        })
       } else {
-        target.scrollIntoView({ behavior: 'smooth' })
+        withoutSmoothScrolling(() => target.scrollIntoView())
       }
     }, navigationType === 'POP' ? 0 : 40)
     return () => window.clearTimeout(timer)
