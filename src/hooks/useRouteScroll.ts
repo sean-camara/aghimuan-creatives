@@ -21,7 +21,7 @@ const scrollImmediately = (target: number | HTMLElement) => {
 }
 
 export function useRouteScroll() {
-  const { pathname, hash, key } = useLocation()
+  const { pathname, hash, key, state } = useLocation()
   const navigationType = useNavigationType()
   const previousLocationKey = useRef<string | null>(null)
   const scrollPositions = useRef(new Map<string, number>())
@@ -44,23 +44,29 @@ export function useRouteScroll() {
   useEffect(() => {
     const locationKey = `${pathname}${hash}`
     const previousKey = previousLocationKey.current
-    previousLocationKey.current = locationKey
+    const focusInquiry =
+      navigationType !== 'POP' && hash === '#inquiry' && state?.focusInquiry === true
 
     // Query-only navigation is used for overlays, menus, filters, and pages.
     // It must leave the current document position untouched.
-    if (previousKey === locationKey) return undefined
+    if (previousKey === locationKey && !focusInquiry) return undefined
 
-    if (!hash) {
-      const targetPosition =
-        navigationType === 'POP' ? (scrollPositions.current.get(key) ?? 0) : 0
-      scrollImmediately(targetPosition)
+    const savedPosition = navigationType === 'POP' && previousKey !== null
+      ? scrollPositions.current.get(key)
+      : undefined
+    if (savedPosition !== undefined || !hash) {
+      previousLocationKey.current = locationKey
+      scrollImmediately(savedPosition ?? 0)
       return undefined
     }
 
     const timer = window.setTimeout(() => {
+      previousLocationKey.current = locationKey
       const id = decodeURIComponent(hash.slice(1))
       const target = document.getElementById(id)
       if (!target) return
+
+      if (focusInquiry) target.focus({ preventScroll: true })
 
       if (navigationType === 'POP') {
         scrollImmediately(target)
@@ -74,5 +80,5 @@ export function useRouteScroll() {
       }
     }, navigationType === 'POP' ? 0 : 40)
     return () => window.clearTimeout(timer)
-  }, [hash, key, navigationType, pathname])
+  }, [hash, key, navigationType, pathname, state])
 }

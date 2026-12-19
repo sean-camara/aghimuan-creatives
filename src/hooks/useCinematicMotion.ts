@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
@@ -13,29 +13,29 @@ declare global {
   }
 }
 
-const revealFrom = {
-  y: 22,
-  opacity: 0,
-};
-
 export function useCinematicMotion() {
   const { pathname } = useLocation();
+  const [reduceMotion, setReduceMotion] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
 
   useEffect(() => {
-    const root = document.documentElement;
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduceMotion(preference.matches);
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+
     const coarsePointer = matchMedia("(pointer: coarse)").matches;
-    const useSmoothScroll = !reduceMotion && !coarsePointer;
     const cleanups: Array<() => void> = [];
     let active = true;
     let lenis: Lenis | undefined;
     let ticker: ((time: number) => void) | undefined;
 
-    if (!reduceMotion) {
-      root.classList.add("has-motion");
-    }
-
-    if (useSmoothScroll) {
+    if (!coarsePointer) {
       lenis = new Lenis({
         lerp: 0.18,
         smoothWheel: true,
@@ -55,140 +55,84 @@ export function useCinematicMotion() {
 
     const setupFrame = requestAnimationFrame(() => {
       if (!active) return;
-      context = gsap.context(() => {
-      if (reduceMotion) {
-        gsap.set(
-          "[data-hero-line], [data-hero-copy], [data-hero-media], [data-hero-cta], [data-motion-text], [data-reveal], [data-reveal-item], [data-image-reveal]",
-          { opacity: 1, clearProps: "all" },
-        );
-        return;
-      }
-
+      context = gsap.context((motionContext) => {
       const hero = document.querySelector<HTMLElement>("[data-hero]");
       if (hero) {
-        const heroTimeline = gsap.timeline({ defaults: { ease: "power4.out" } });
-        heroTimeline
-          .fromTo(
-            hero.querySelectorAll("[data-hero-line]"),
-            { yPercent: 112, opacity: 0 },
-            { yPercent: 0, opacity: 1, duration: 1.05, stagger: 0.1 },
-          )
-          .fromTo(
-            hero.querySelector("[data-hero-media]"),
-            { y: 34, scale: 1.035, opacity: 0 },
-            { y: 0, scale: 1, opacity: 1, duration: 1.15 },
-            0.08,
-          )
-          .fromTo(
-            hero.querySelectorAll("[data-hero-copy]"),
-            { y: 20, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.8, stagger: 0.08 },
-            0.42,
-          )
-          .fromTo(
-            hero.querySelectorAll("[data-hero-cta]"),
-            { y: 16, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.75, stagger: 0.06 },
-            0.62,
+        const lines = hero.querySelectorAll("[data-hero-line]");
+        const copy = hero.querySelectorAll("[data-hero-copy], [data-hero-cta]");
+        const media = hero.querySelector("[data-hero-media]");
+        const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+        if (lines.length) {
+          timeline.fromTo(
+            lines,
+            { y: 8 },
+            { y: 0, duration: 0.46, stagger: 0.045 },
           );
+        }
+        if (copy.length) {
+          timeline.fromTo(
+            copy,
+            { y: 6 },
+            { y: 0, duration: 0.4, stagger: 0.025 },
+            0,
+          );
+        }
+        if (media) {
+          timeline.fromTo(media, { scale: 0.98 }, { scale: 1, duration: 0.55 }, 0);
+        }
       }
 
-      gsap.utils
-        .toArray<HTMLElement>("[data-motion-text='words']")
-        .forEach((element) => {
-          const words = element.querySelectorAll<HTMLElement>("[data-motion-word]");
-          gsap.set(element, { opacity: 1 });
-          if (!words.length) return;
-          gsap.fromTo(
-            words,
-            { yPercent: 112, opacity: 0 },
-            {
-              yPercent: 0,
-              opacity: 1,
-              duration: 0.84,
-              ease: "power4.out",
-              stagger: 0.035,
-              scrollTrigger: {
-                trigger: element,
-                start: "top 86%",
-                once: true,
-              },
-            },
-          );
-        });
-
-      gsap.utils
-        .toArray<HTMLElement>("[data-motion-text]:not([data-motion-text='words'])")
-        .forEach((element) => {
-        gsap.fromTo(element, revealFrom, {
+      const reveal = (
+        trigger: HTMLElement,
+        targets: NodeListOf<HTMLElement> | HTMLElement,
+        stagger = 0,
+      ) => {
+        if (targets instanceof NodeList && !targets.length) return;
+        // The default toggle action plays once without removing a trigger mid-refresh.
+        gsap.fromTo(targets, { y: 8 }, {
           y: 0,
-          opacity: 1,
-          duration: 0.72,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 84%",
-            once: true,
-          },
+          duration: 0.38,
+          stagger,
+          ease: "power3.out",
+          immediateRender: false,
+          scrollTrigger: { trigger, start: "top bottom" },
         });
-        });
+      };
+
+      gsap.utils.toArray<HTMLElement>("[data-motion-text]").forEach((element) => {
+        if (element.dataset.motionText === "words") {
+          reveal(element, element.querySelectorAll("[data-motion-word]"), 0.02);
+        } else {
+          reveal(element, element);
+        }
+      });
 
       gsap.utils.toArray<HTMLElement>("[data-reveal-group]").forEach((group) => {
-        const items = group.querySelectorAll("[data-reveal-item]");
-        if (!items.length) return;
-        gsap.fromTo(items, revealFrom, {
-          y: 0,
-          opacity: 1,
-          duration: 0.68,
-          ease: "power4.out",
-          stagger: 0.045,
-          scrollTrigger: {
-            trigger: group,
-            start: "top 82%",
-            once: true,
-          },
-        });
+        const items = group.querySelectorAll<HTMLElement>("[data-reveal-item]");
+        if (items.length) reveal(group, items, 0.035);
       });
 
       gsap.utils.toArray<HTMLElement>("[data-image-reveal]").forEach((figure) => {
         const image = figure.querySelector("img");
-        const shutter = figure.querySelector<HTMLElement>("[data-image-shutter]");
+        if (!image) return;
+        const shutter = figure.querySelector("[data-image-shutter]");
         const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: figure,
-            start: "top 86%",
-            once: true,
-          },
+          scrollTrigger: { trigger: figure, start: "top bottom" },
         });
-        timeline.fromTo(
-          figure,
-          { y: 20, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.76,
-            ease: "power4.out",
-          },
-        );
-        if (image) {
-          timeline.fromTo(
-            image,
-            { scale: 1.07 },
-            { scale: 1, duration: 0.9, ease: "power4.out" },
-            0,
-          );
-        }
+        timeline.fromTo(image, { scale: 0.98 }, {
+          scale: 1,
+          duration: 0.45,
+          ease: "power3.out",
+          immediateRender: false,
+          clearProps: "transform",
+        });
         if (shutter) {
-          timeline.fromTo(
-            shutter,
-            { scaleY: 1 },
-            {
-              scaleY: 0,
-              duration: 0.82,
-              ease: "power4.inOut",
-            },
-            0.04,
-          );
+          timeline.fromTo(shutter, { scaleY: 1 }, {
+            scaleY: 0,
+            duration: 0.4,
+            ease: "power3.out",
+            immediateRender: false,
+          }, 0);
         }
       });
 
@@ -203,38 +147,33 @@ export function useCinematicMotion() {
         const title = story.querySelector<HTMLElement>("[data-story-title]");
         let activeIndex = -1;
 
-        if (images.length) {
-          gsap.set(images, { autoAlpha: 0, scale: 1.025 });
-          const firstImage = images[0];
-          if (firstImage) gsap.set(firstImage, { autoAlpha: 1, scale: 1 });
-        }
+        const detailImages = images.slice(1);
+        if (detailImages.length) gsap.set(detailImages, { scale: 0.98 });
 
-        const activate = (index: number) => {
+        const activate = (index: number) => motionContext.add(() => {
           if (activeIndex === index) return;
           activeIndex = index;
           const step = steps[index];
           if (!step) return;
 
-          if (images.length) {
-            gsap.to(images, {
+          const inactiveImages = detailImages.filter((image) => image !== images[index]);
+          if (inactiveImages.length) {
+            gsap.to(inactiveImages, {
               autoAlpha: 0,
-              duration: 0.42,
+              scale: 0.98,
+              duration: 0.3,
               ease: "power2.out",
               overwrite: true,
             });
-            if (images[index]) {
-              gsap.fromTo(
-                images[index],
-                { autoAlpha: 0, scale: 1.025 },
-                {
-                  autoAlpha: 1,
-                  scale: 1,
-                  duration: 0.72,
-                  ease: "power3.out",
-                  overwrite: true,
-                },
-              );
-            }
+          }
+          if (index > 0 && images[index]) {
+            gsap.to(images[index], {
+              autoAlpha: 1,
+              scale: 1,
+              duration: 0.38,
+              ease: "power2.out",
+              overwrite: true,
+            });
           }
 
           if (current) current.textContent = step.dataset.storyIndex ?? "01";
@@ -246,9 +185,11 @@ export function useCinematicMotion() {
               ease: "power2.out",
             });
           }
-        };
+        });
 
         activate(0);
+        story.classList.add("has-story-motion");
+        cleanups.push(() => story.classList.remove("has-story-motion"));
         steps.forEach((step, index) => {
           ScrollTrigger.create({
             trigger: step,
@@ -259,29 +200,6 @@ export function useCinematicMotion() {
           });
         });
       });
-
-      if (matchMedia("(min-width: 1024px) and (pointer: fine)").matches) {
-        gsap.utils.toArray<HTMLElement>("[data-parallax-image]").forEach((image) => {
-          const section =
-            image.closest<HTMLElement>("[data-parallax-section]") ?? image;
-          const speed = Number(image.dataset.parallaxSpeed ?? 0.09);
-          gsap.fromTo(
-            image,
-            { yPercent: -speed * 50 },
-            {
-              yPercent: speed * 50,
-              ease: "none",
-              scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.25,
-                invalidateOnRefresh: true,
-              },
-            },
-          );
-        });
-      }
 
       if (!coarsePointer) {
         gsap.utils.toArray<HTMLElement>("[data-directional-card]").forEach((card) => {
@@ -379,65 +297,6 @@ export function useCinematicMotion() {
             element.removeEventListener("pointerleave", leave);
           });
         });
-
-        const dot = document.querySelector<HTMLElement>("[data-cursor-dot]");
-        const cursor = document.querySelector<HTMLElement>("[data-cursor]");
-        const cursorCopy = cursor?.querySelector<HTMLElement>("[data-cursor-copy]");
-        if (dot && cursor) {
-          cursor.classList.remove("is-active");
-          if (cursorCopy) cursorCopy.textContent = "";
-          gsap.killTweensOf([dot, cursor]);
-          gsap.set([dot, cursor], { autoAlpha: 0 });
-          const xTo = gsap.quickTo(cursor, "x", { duration: 0.35, ease: "power3.out" });
-          const yTo = gsap.quickTo(cursor, "y", { duration: 0.35, ease: "power3.out" });
-          const move = (event: PointerEvent) => {
-            if (
-              event.clientX <= 1 ||
-              event.clientY <= 1 ||
-              event.clientX >= window.innerWidth - 1 ||
-              event.clientY >= window.innerHeight - 1
-            ) {
-              gsap.set([dot, cursor], { autoAlpha: 0 });
-              return;
-            }
-            gsap.set(dot, { x: event.clientX, y: event.clientY, autoAlpha: 1 });
-            xTo(event.clientX);
-            yTo(event.clientY);
-            gsap.to(cursor, { autoAlpha: 1, duration: 0.2, overwrite: true });
-          };
-          const hide = () => gsap.set([dot, cursor], { autoAlpha: 0 });
-          document.addEventListener("pointermove", move, { passive: true });
-          window.addEventListener("blur", hide);
-          document.addEventListener("mouseleave", hide);
-          cleanups.push(() => {
-            document.removeEventListener("pointermove", move);
-            window.removeEventListener("blur", hide);
-            document.removeEventListener("mouseleave", hide);
-            cursor.classList.remove("is-active");
-            if (cursorCopy) cursorCopy.textContent = "";
-            gsap.killTweensOf([dot, cursor]);
-            gsap.set([dot, cursor], { autoAlpha: 0 });
-          });
-
-          document.querySelectorAll<HTMLElement>("[data-cursor-label]").forEach((target) => {
-            const enter = () => {
-              if (cursorCopy) cursorCopy.textContent = target.dataset.cursorLabel ?? "View";
-              cursor.classList.add("is-active");
-              gsap.to(cursor, { scale: 1.55, duration: 0.35, ease: "power3.out" });
-            };
-            const leave = () => {
-              if (cursorCopy) cursorCopy.textContent = "";
-              cursor.classList.remove("is-active");
-              gsap.to(cursor, { scale: 1, duration: 0.35, ease: "power3.out" });
-            };
-            target.addEventListener("pointerenter", enter);
-            target.addEventListener("pointerleave", leave);
-            cleanups.push(() => {
-              target.removeEventListener("pointerenter", enter);
-              target.removeEventListener("pointerleave", leave);
-            });
-          });
-        }
       }
       });
       refreshFrame = requestAnimationFrame(refresh);
@@ -453,8 +312,6 @@ export function useCinematicMotion() {
       lenis?.destroy();
       cleanups.forEach((cleanup) => cleanup());
       context?.revert();
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      root.classList.remove("has-motion");
     };
-  }, [pathname]);
+  }, [pathname, reduceMotion]);
 }

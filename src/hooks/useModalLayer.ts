@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 
 const focusableSelector = [
   "a[href]",
@@ -49,8 +49,9 @@ export function useModalLayer<T extends HTMLElement>({
   initialFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const layerRef = useRef<T>(null);
+  const requestClose = useEffectEvent(onClose);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active || !layerRef.current) return undefined;
 
     const layer = layerRef.current;
@@ -68,16 +69,14 @@ export function useModalLayer<T extends HTMLElement>({
     if (scrollbarWidth > 0)
       document.body.style.paddingRight = `${scrollbarWidth}px`;
 
-    const focusInitialControl = window.requestAnimationFrame(() => {
-      const target =
-        initialFocusRef?.current ?? getFocusableElements(layer)[0] ?? layer;
-      target.focus({ preventScroll: true });
-    });
+    const target =
+      initialFocusRef?.current ?? getFocusableElements(layer)[0] ?? layer;
+    target.focus({ preventScroll: true });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        requestClose();
         return;
       }
 
@@ -110,14 +109,13 @@ export function useModalLayer<T extends HTMLElement>({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.cancelAnimationFrame(focusInitialControl);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
       document.body.style.paddingRight = previousPaddingRight;
       restoreBackground();
       previouslyFocused?.focus({ preventScroll: true });
     };
-  }, [active, initialFocusRef, onClose]);
+  }, [active, initialFocusRef]);
 
   return layerRef;
 }

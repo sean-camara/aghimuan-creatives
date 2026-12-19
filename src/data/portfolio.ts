@@ -18,6 +18,8 @@ export interface Project {
   year: string;
   size: ProjectSize;
   image: string;
+  width: number;
+  height: number;
   alt: string;
   type?: "video";
   video?: string;
@@ -38,6 +40,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/project-nocturne-study.webp",
+    width: 1254,
+    height: 1254,
     alt: "Live event performer under colorful stage lights",
   },
   {
@@ -47,6 +51,8 @@ export const projects: Project[] = [
     year: "2025",
     size: "wide",
     image: "/assets/project-after-hours.webp",
+    width: 1400,
+    height: 1400,
     alt: "Phone recording a colorful nightlife scene",
   },
   {
@@ -56,6 +62,8 @@ export const projects: Project[] = [
     year: "2025",
     size: "standard",
     image: "/assets/project-quiet-geometry.webp",
+    width: 1254,
+    height: 1254,
     alt: "Gray sedan driving along a tree-lined road",
   },
   {
@@ -65,6 +73,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/car-red-civic-motion-optimized.webp",
+    width: 1400,
+    height: 1051,
     alt: "Red Honda Civic driving along a wet roadway",
   },
   {
@@ -74,6 +84,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/car-rainy-lineup-optimized.webp",
+    width: 1400,
+    height: 1051,
     alt: "Line of white cars parked on a rain-soaked city street",
   },
   {
@@ -83,6 +95,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/car-blue-fit-optimized.webp",
+    width: 1400,
+    height: 1051,
     alt: "Blue Honda Fit parked in the rain",
   },
   {
@@ -92,6 +106,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/car-color-lineup-optimized.webp",
+    width: 1051,
+    height: 1400,
     alt: "Colorful Honda hatchbacks parked in a row with city buildings behind",
   },
   {
@@ -101,6 +117,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/car-vtec-engine-optimized.webp",
+    width: 1400,
+    height: 1051,
     alt: "Close-up detail of a Honda VTEC engine",
   },
   {
@@ -110,6 +128,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/car-yellow-civic-optimized.webp",
+    width: 1400,
+    height: 1051,
     alt: "Yellow modified Honda Civic in a parking garage",
   },
   {
@@ -119,6 +139,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/car-blue-impreza-optimized.webp",
+    width: 1400,
+    height: 1051,
     alt: "Blue Subaru Impreza parked against a city skyline",
   },
   {
@@ -128,6 +150,8 @@ export const projects: Project[] = [
     year: "2024",
     size: "standard",
     image: "/assets/project-soft-focus.webp",
+    width: 933,
+    height: 1400,
     alt: "Fashion portrait of a woman in red with red gloves",
   },
   {
@@ -137,6 +161,8 @@ export const projects: Project[] = [
     year: "2024",
     size: "wide",
     image: "/assets/project-city-breathes.webp",
+    width: 1254,
+    height: 1254,
     alt: "Performer singing to a crowd under blue and green concert lights",
   },
   {
@@ -146,6 +172,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/pasanin-poster.webp",
+    width: 1400,
+    height: 1050,
     alt: "Red-toned PASANIN short film poster featuring the cast",
   },
   {
@@ -155,6 +183,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/nightlife-energy.webp",
+    width: 1400,
+    height: 1050,
     alt: "Crowd gathered around live performers in a nightclub",
   },
   {
@@ -164,6 +194,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/live-atmosphere.webp",
+    width: 1400,
+    height: 933,
     alt: "Crowd on a nightclub dance floor under stage lights",
   },
   {
@@ -173,6 +205,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/club-confetti.jpg",
+    width: 2048,
+    height: 1365,
     alt: "Nightclub crowd celebrating beneath a burst of colorful confetti",
   },
   {
@@ -182,6 +216,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/club-dj-dance.jpg",
+    width: 1400,
+    height: 933,
     alt: "DJ dancing behind decks amid blue nightclub lasers",
   },
   {
@@ -191,6 +227,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/club-host.jpg",
+    width: 1400,
+    height: 933,
     alt: "Host speaking into a microphone on a nightclub stage",
   },
   {
@@ -200,6 +238,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/club-dj-lasers.jpg",
+    width: 1400,
+    height: 933,
     alt: "DJ performing beside a laptop amid colorful lasers and haze",
   },
   {
@@ -209,6 +249,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/club-friends.webp",
+    width: 1400,
+    height: 933,
     alt: "Three friends sharing drinks at a neon-lit bar",
   },
   {
@@ -218,6 +260,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/club-patron.jpg",
+    width: 1400,
+    height: 1051,
     alt: "Friends posing in front of a bright Patrón Tequila display",
   },
   {
@@ -227,6 +271,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/club-dancer.jpg",
+    width: 1400,
+    height: 933,
     alt: "Performer dancing in blue on a nightclub platform",
   },
   {
@@ -236,6 +282,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/club-mc.webp",
+    width: 1400,
+    height: 933,
     alt: "MC performing to a nightclub crowd under red and purple lights",
   },
   {
@@ -245,6 +293,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/featured-wedding-rings.webp",
+    width: 1254,
+    height: 1254,
     alt: "Wedding rings and hands",
   },
   {
@@ -254,6 +304,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/featured-wedding-garden.webp",
+    width: 1200,
+    height: 1200,
     alt: "Wedding couple in a garden",
   },
   {
@@ -263,6 +315,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/event-garden-fountain.webp",
+    width: 1400,
+    height: 933,
     alt: "Couple in formal wedding attire beside a garden fountain",
   },
   {
@@ -272,6 +326,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/event-kiddie-party.webp",
+    width: 1400,
+    height: 933,
     alt: "Pastel balloon decorations at a children’s party",
   },
   {
@@ -281,6 +337,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/event-debut-cake.webp",
+    width: 933,
+    height: 1400,
     alt: "Eighteenth birthday cake with disco ball decorations",
   },
   {
@@ -290,6 +348,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/event-birthday-cake.webp",
+    width: 1400,
+    height: 933,
     alt: "Pastel birthday cake with a five topper",
   },
   {
@@ -299,6 +359,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/event-christening-cake.webp",
+    width: 1400,
+    height: 933,
     alt: "Christening cake with a personalised topper",
   },
   {
@@ -308,6 +370,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/event-floral-reception.webp",
+    width: 1400,
+    height: 1051,
     alt: "Floral event reception backdrop",
   },
   {
@@ -317,6 +381,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/event-corporate-bazaar.webp",
+    width: 1400,
+    height: 933,
     alt: "Speaker addressing guests at a corporate bazaar",
   },
   {
@@ -326,6 +392,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/event-corporate-catering.webp",
+    width: 1400,
+    height: 933,
     alt: "Catering table at a corporate gathering",
   },
   {
@@ -335,6 +403,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/sny08914.jpg",
+    width: 933,
+    height: 1400,
     alt: "Editorial portrait with pearls",
   },
   {
@@ -344,6 +414,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/editorial-story.webp",
+    width: 788,
+    height: 1400,
     alt: "Editorial portrait seen through a red window",
   },
   {
@@ -353,6 +425,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/people-character.webp",
+    width: 560,
+    height: 1400,
     alt: "Portrait of a woman standing against greenery",
   },
   {
@@ -362,6 +436,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/fashion-form.webp",
+    width: 840,
+    height: 1400,
     alt: "Fashion portrait in a black coat and red lace",
   },
   {
@@ -371,6 +447,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/featured-skincare.webp",
+    width: 1254,
+    height: 1254,
     alt: "Skincare product campaign",
   },
   {
@@ -380,6 +458,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/featured-red-hat.webp",
+    width: 1254,
+    height: 1254,
     alt: "Fashion portrait in red",
   },
   {
@@ -389,6 +469,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/featured-red-lace.webp",
+    width: 1400,
+    height: 933,
     alt: "Fashion portrait in red lace",
   },
   {
@@ -398,6 +480,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/featured-red-portrait.webp",
+    width: 933,
+    height: 1400,
     alt: "Editorial portrait in red",
   },
   {
@@ -407,6 +491,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "standard",
     image: "/assets/featured-blue-portrait.webp",
+    width: 1254,
+    height: 1254,
     alt: "Editorial portrait in blue",
   },
   {
@@ -416,6 +502,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/portrait-midnight-red.webp",
+    width: 933,
+    height: 1400,
     alt: "Portrait of a woman in a red ruffled top against a dark backdrop",
   },
   {
@@ -425,6 +513,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/portrait-poolside.webp",
+    width: 933,
+    height: 1400,
     alt: "Portrait of a woman in a cream evening dress by a pool",
   },
   {
@@ -434,6 +524,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/airbnb-bathroom.webp",
+    width: 1400,
+    height: 933,
     alt: "Compact tiled Airbnb bathroom",
   },
   {
@@ -443,6 +535,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/airbnb-sofa-bed.webp",
+    width: 1400,
+    height: 933,
     alt: "Brown convertible sofa bed in an Airbnb interior",
   },
   {
@@ -452,6 +546,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/airbnb-kitchenware.webp",
+    width: 1400,
+    height: 933,
     alt: "Organized kitchenware and dining essentials",
   },
   {
@@ -461,6 +557,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "wide",
     image: "/assets/airbnb-city-view.webp",
+    width: 1400,
+    height: 933,
     alt: "Dining table and vase beside a wide city-view window",
   },
   {
@@ -470,6 +568,8 @@ export const projects: Project[] = [
     year: "2026",
     size: "tall",
     image: "/assets/space-geometry.webp",
+    width: 840,
+    height: 1400,
     alt: "Dining space beside tall windows overlooking the city",
   },
   {
@@ -480,6 +580,8 @@ export const projects: Project[] = [
     size: "tall",
     type: "video",
     image: "/assets/vip-golf-reel-poster.webp",
+    width: 1080,
+    height: 1920,
     video: "/assets/vip-golf-reel.mp4",
     alt: "VIP Golf promotional reel",
   },
@@ -491,6 +593,8 @@ export const projects: Project[] = [
     size: "tall",
     type: "video",
     image: "/assets/dimple-reel-poster.webp",
+    width: 1080,
+    height: 1920,
     video: "/assets/dimple-reel.mp4",
     alt: "Dimple promotional reel",
   },
@@ -533,54 +637,72 @@ export const visualArchive = [
   {
     id: "portrait-direction",
     src: "/assets/sny08914.jpg",
+    width: 933,
+    height: 1400,
     label: "Portrait / Direction",
     number: "01",
   },
   {
     id: "editorial-story",
     src: "/assets/editorial-story.webp",
+    width: 788,
+    height: 1400,
     label: "Editorial / Story",
     number: "02",
   },
   {
     id: "nightlife-energy",
     src: "/assets/nightlife-energy.webp",
+    width: 1400,
+    height: 1050,
     label: "Nightlife / Energy",
     number: "03",
   },
   {
     id: "live-atmosphere",
     src: "/assets/live-atmosphere.webp",
+    width: 1400,
+    height: 933,
     label: "Live / Atmosphere",
     number: "04",
   },
   {
     id: "film-production",
     src: "/assets/film-production.webp",
+    width: 1400,
+    height: 1050,
     label: "Film / Production",
     number: "05",
   },
   {
     id: "people-character",
     src: "/assets/people-character.webp",
+    width: 560,
+    height: 1400,
     label: "People / Character",
     number: "06",
   },
   {
     id: "fashion-form",
     src: "/assets/fashion-form.webp",
+    width: 840,
+    height: 1400,
     label: "Fashion / Form",
     number: "07",
   },
   {
     id: "space-geometry",
     src: "/assets/space-geometry.webp",
+    width: 840,
+    height: 1400,
     label: "Space / Geometry",
     number: "08",
   },
   {
     id: "pasanin-cast",
     src: "/assets/pasanin-cast.webp",
+    width: 1400,
+    height: 1050,
     label: "PASANIN / Cast",
     number: "09",
   },

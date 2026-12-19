@@ -287,9 +287,7 @@ export default function App() {
     <>
       <NavigationStateGuard />
       <RouteMetadata />
-      <SiteFrame />
       <PageProgress />
-      <CustomCursor />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/projects" element={<Projects />} />
@@ -303,20 +301,12 @@ export default function App() {
 
 function PageProgress() {
   const bar = useRef<HTMLDivElement>(null);
-  const rail = useRef<HTMLDivElement>(null);
-  const value = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let frame: number | null = null;
     const update = () => {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, window.scrollY / max) : 0;
       if (bar.current) bar.current.style.transform = `scaleX(${progress})`;
-      if (rail.current) rail.current.style.transform = `scaleY(${progress})`;
-      if (value.current)
-        value.current.textContent = String(Math.round(progress * 100)).padStart(
-          2,
-          "0",
-        );
       frame = null;
     };
     const onScroll = () => {
@@ -335,38 +325,7 @@ function PageProgress() {
         ref={bar}
         className="fixed inset-x-0 top-0 z-[100] h-[2px] origin-left scale-x-0 bg-[var(--accent)]"
       />
-      <div className="fixed bottom-8 right-5 z-40 hidden items-end gap-3 text-[9px] tracking-[.16em] text-white/55 lg:flex">
-        <span ref={value}>00</span>
-        <span className="relative h-24 w-px overflow-hidden bg-white/15">
-          <span
-            ref={rail}
-            className="absolute inset-0 origin-top scale-y-0 bg-[var(--accent)]"
-          />
-        </span>
-      </div>
     </div>
-  );
-}
-
-function SiteFrame() {
-  return (
-    <div aria-hidden="true" className="site-frame">
-      <span className="site-frame__rail site-frame__rail--left" />
-      <span className="site-frame__rail site-frame__rail--right" />
-      <span className="site-frame__mark site-frame__mark--left" />
-      <span className="site-frame__mark site-frame__mark--right" />
-    </div>
-  );
-}
-
-function CustomCursor() {
-  return (
-    <>
-      <span data-cursor-dot aria-hidden="true" className="cursor-dot" />
-      <span data-cursor aria-hidden="true" className="cursor-ring">
-        <span data-cursor-copy />
-      </span>
-    </>
   );
 }
 
@@ -381,31 +340,6 @@ function MotionWords({ text }: { text: string }) {
         </span>
       ))}
     </>
-  );
-}
-
-function FrameRegister({
-  index,
-  label,
-  quiet = false,
-}: {
-  index?: string;
-  label?: string;
-  quiet?: boolean;
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`frame-register ${quiet ? "frame-register--quiet" : ""}`}
-    >
-      <span className="frame-register__corner frame-register__corner--tl" />
-      <span className="frame-register__corner frame-register__corner--tr" />
-      <span className="frame-register__corner frame-register__corner--bl" />
-      <span className="frame-register__corner frame-register__corner--br" />
-      <span className="frame-register__orbit" />
-      {index && <span className="frame-register__index">{index}</span>}
-      {label && <span className="frame-register__label">{label}</span>}
-    </div>
   );
 }
 
@@ -427,6 +361,9 @@ function Header({ projectsPage = false }: { projectsPage?: boolean }) {
     onClose: closeLayer,
     initialFocusRef: menuButtonRef,
   });
+  const returnMenuFocus = () => {
+    if (mobileMenuOpen) menuButtonRef.current?.focus({ preventScroll: true });
+  };
   const isProjectsRoute =
     projectsPage || pathname === "/portfolio" || pathname.startsWith("/projects");
   const navigationLinks = [
@@ -453,7 +390,7 @@ function Header({ projectsPage = false }: { projectsPage?: boolean }) {
   return (
     <header
       ref={headerLayerRef}
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-500 motion-reduce:transition-none ${scrolled ? "border-white/10 bg-[#121110]/92 backdrop-blur-md" : "border-transparent bg-transparent"}`}
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-500 motion-reduce:transition-none ${scrolled ? "border-b border-white/10 bg-[#121110]/92 backdrop-blur-md" : ""}`}
     >
       <div
         className={`${wrap} flex items-center justify-between transition-[height] duration-500 motion-reduce:transition-none ${scrolled ? "h-16 md:h-[72px]" : "h-20 md:h-24"}`}
@@ -461,6 +398,7 @@ function Header({ projectsPage = false }: { projectsPage?: boolean }) {
         <Link
           to={projectsPage ? "/" : "/#hero"}
           aria-label="Aghimuan Creatives home"
+          onClick={returnMenuFocus}
           className="relative z-50 shrink-0"
         >
           <img
@@ -475,22 +413,22 @@ function Header({ projectsPage = false }: { projectsPage?: boolean }) {
         <nav
           id="primary-navigation"
           aria-label="Primary navigation"
-          aria-hidden={!desktopNav && !menuOpen ? "true" : undefined}
           aria-modal={mobileMenuOpen ? "true" : undefined}
           inert={!desktopNav && !menuOpen}
           role={mobileMenuOpen ? "dialog" : undefined}
-          className={`${menuOpen ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-full opacity-0"} absolute left-0 top-0 z-40 flex h-dvh w-screen flex-col justify-between overflow-y-auto bg-[#121110] px-5 pb-8 pt-28 transition duration-500 md:pointer-events-auto md:static md:h-auto md:w-auto md:flex-row md:translate-x-0 md:items-center md:gap-7 md:overflow-visible md:bg-transparent md:p-0 md:opacity-100`}
+          className={`${menuOpen ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-full opacity-0"} absolute left-0 top-0 z-40 flex h-dvh w-screen flex-col justify-between overflow-y-auto bg-[#121110] px-5 pb-8 pt-28 transition duration-500 md:pointer-events-auto md:static md:h-auto md:w-auto md:flex-row md:translate-x-0 md:items-center md:gap-4 lg:gap-7 md:overflow-visible md:bg-transparent md:p-0 md:opacity-100`}
         >
-          <div className="border-t border-white/15 md:flex md:items-center md:gap-7 md:border-0">
+          <div className="border-t border-white/15 md:flex md:items-center md:gap-4 lg:gap-7 md:border-0">
             {navigationLinks.map((item, index) => (
               <Link
                 key={item.label}
                 to={item.to}
+                onClick={returnMenuFocus}
                 aria-current={item.active ? "page" : undefined}
-                className={`group flex min-h-16 items-center justify-between border-b border-white/15 font-sans text-[clamp(24px,8vw,42px)] font-medium tracking-[-.04em] transition-colors hover:text-white md:min-h-0 md:border-0 md:text-[10px] md:font-normal md:uppercase md:tracking-[.16em] ${item.active ? "text-white" : "text-[#aaa69d]"}`}
+                className={`group flex min-h-16 items-center justify-between border-b border-white/15 font-sans text-[clamp(24px,8vw,42px)] font-medium tracking-[-.04em] transition-colors hover:text-white md:min-h-11 md:min-w-11 md:justify-center md:border-0 md:text-xs md:font-normal md:uppercase md:tracking-[.16em] ${item.active ? "text-white" : "text-[#aaa69d]"}`}
               >
                 <span className="flex items-center gap-3">
-                  <span className="text-[9px] tracking-[.12em] text-[var(--accent)] md:hidden">
+                  <span className="text-xs tracking-[.12em] text-[#e495a5] md:hidden">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   {item.label}
@@ -504,12 +442,14 @@ function Header({ projectsPage = false }: { projectsPage?: boolean }) {
           </div>
           <Link
             to={`${pathname}#inquiry`}
+            state={{ focusInquiry: true }}
+            onClick={returnMenuFocus}
             data-magnetic
-            className={`${button} frame-button mt-10 justify-center bg-[var(--paper)] text-[var(--ink)] md:mt-0 md:min-h-10 md:px-5`}
+            className={`${button} frame-button mt-10 justify-center bg-[var(--paper)] text-[var(--ink)] md:mt-0 md:border-transparent md:bg-transparent md:px-2 md:text-white md:hover:text-[var(--ink)]`}
           >
             Start a project <ArrowUpRight size={14} />
           </Link>
-          <p className="mt-auto pt-10 text-[10px] uppercase leading-5 tracking-[.16em] text-[#77736c] md:hidden">
+          <p className="mt-auto pt-10 text-xs uppercase leading-5 tracking-[.16em] text-[#aaa69d] md:hidden">
             Photography / Video / Creative Direction
             <br />
             Quezon City, Philippines
@@ -538,15 +478,14 @@ function Home() {
         id="hero"
         data-hero
         data-mouse-parallax
-        className="relative min-h-[760px] overflow-hidden bg-[radial-gradient(circle_at_52%_48%,rgba(105,105,102,.24),transparent_35%)] md:min-h-dvh"
+        className="relative min-h-[760px] overflow-hidden bg-[radial-gradient(circle_at_52%_48%,rgba(105,105,102,.24),transparent_35%)] md:min-h-[max(680px,100dvh)]"
       >
         <Header />
-        <FrameRegister index="00" label="Aghimuan / Creative frame" quiet />
-        <div className={`${wrap} relative min-h-[760px] md:min-h-dvh`}>
-          <div className="absolute left-0 top-[15%] md:top-[25%]">
+        <div className={`${wrap} relative min-h-[760px] md:min-h-[max(680px,100dvh)]`}>
+          <div className="absolute left-0 top-[14%] z-[31] md:top-[23%]">
             <h1
               aria-label="Shawn Camara"
-              className="font-display text-[clamp(58px,18vw,84px)] uppercase leading-[.88] tracking-[-.055em] md:text-[clamp(78px,10.2vw,158px)]"
+              className="font-display text-[clamp(58px,18vw,84px)] uppercase leading-[.88] tracking-[-.055em] md:text-[clamp(66px,9.4vw,140px)]"
             >
               <span aria-hidden="true" className="hero-line-mask block">
                 <span data-hero-line className="block">Shawn</span>
@@ -555,21 +494,21 @@ function Home() {
                 <span data-hero-line className="block">Camara</span>
               </span>
             </h1>
-            <p data-hero-copy className="mt-4 text-[17px] text-[#d1cdc5] md:ml-2 md:mt-7 md:text-2xl">
+            <p data-hero-copy className="mt-4 text-[17px] text-[#d1cdc5] md:mt-6 md:text-[clamp(16px,1.65vw,24px)]">
               Photographer &amp;{" "}
               <em className="font-display text-white">multimedia creative</em>
             </p>
-            <span data-hero-copy className="mt-4 block w-16 border-t border-white/80 md:ml-2 md:mt-7 md:w-24" />
+            <span data-hero-copy className="mt-4 block w-16 border-t border-white/80 md:mt-7 md:w-16" />
             <Link
               to="/projects"
               data-hero-cta
               data-magnetic
-              className={`${button} relative z-40 mt-7 bg-[#e9e6df] text-[#151514] hover:bg-transparent hover:text-white md:ml-2`}
+              className={`${button} relative z-40 mt-7 bg-[#e9e6df] text-[#151514] hover:bg-transparent hover:text-white`}
             >
               View projects <ArrowRight size={16} />
             </Link>
           </div>
-          <div data-hero-media className="absolute bottom-[4%] left-[5%] top-[23%] z-30 w-[96%] md:bottom-0 md:left-[25%] md:top-[16%] md:w-[57%]">
+          <div data-hero-media className="absolute bottom-[4%] left-[5%] top-[39%] z-30 w-[96%] md:bottom-0 md:left-[32%] md:top-[16%] md:w-[43%] md:portrait:left-[14%] md:portrait:w-[60%]">
             <img
               data-mouse-depth="0.55"
               src={heroPortrait}
@@ -579,22 +518,22 @@ function Home() {
               className="h-full w-full object-contain object-bottom grayscale"
             />
           </div>
-          <aside className="absolute bottom-[8%] right-0 z-40 hidden w-[48%] md:bottom-auto md:top-[43%] md:block md:w-[min(25vw,350px)]">
-            <p data-hero-copy className="text-[15px] leading-relaxed text-[#e5e1da] md:text-[clamp(19px,1.55vw,26px)]">
+          <aside className="absolute bottom-[8%] right-0 z-40 hidden w-[48%] md:bottom-auto md:top-[42%] md:block md:w-[min(23vw,320px)]">
+            <p data-hero-copy className="text-[15px] leading-relaxed text-[#e5e1da] md:text-[clamp(16px,1.45vw,22px)]">
               Photography and video for events, nightlife, portraits, brands,
               cars, and properties.
             </p>
             <span data-hero-copy className="my-5 block w-12 border-t border-white/30 md:my-9 md:w-20" />
-            <p data-hero-copy className="hidden text-[11px] uppercase leading-[2.15] tracking-[.18em] text-[#c4c0b8] md:block">
+            <p data-hero-copy className="hidden text-xs uppercase leading-[2.15] tracking-[.18em] text-[#c4c0b8] md:block">
               Based in Quezon City and available for freelance projects.
             </p>
           </aside>
           <Link
             to="#selected-work"
             data-hero-cta
-            className="absolute bottom-[7%] left-0 z-30 hidden flex-col gap-4 text-[11px] uppercase tracking-[.18em] text-[#d0cbc2] transition-colors hover:text-white md:flex"
+            className="absolute bottom-[7%] left-0 z-30 hidden min-h-11 flex-col gap-4 text-xs uppercase tracking-[.18em] text-[#d0cbc2] transition-colors hover:text-white md:flex"
           >
-            View portfolio <ArrowDown size={20} />
+            Selected work <ArrowDown size={20} />
           </Link>
         </div>
       </section>
@@ -607,45 +546,36 @@ function Home() {
           data-reveal-group
           className={`${wrap} grid items-start gap-12 md:grid-cols-[.85fr_1fr] md:gap-20`}
         >
-          <div data-image-reveal data-reveal-item className="group relative aspect-[4/5] max-w-[540px] overflow-hidden border border-white/15 bg-[#0d0d0c]">
+          <div data-image-reveal data-reveal-item className="group relative max-w-[540px] overflow-hidden border border-white/15 bg-[#0d0d0c]">
             <img
+              width={1120}
+              height={1400}
               src={aboutPortrait}
               alt="Shawn speaking on a telephone"
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+              className="h-auto max-h-[80svh] w-full object-contain transition-[filter] group-hover:brightness-110"
             />
             <ImageShutter />
-            <FrameRegister index="04" label="Portrait / Shawn Camara" quiet />
           </div>
           <div data-reveal-item>
-            <span className={eyebrow}>About Shawn</span>
+            <span className={eyebrow}>About</span>
             <h2
               data-motion-text="words"
-              aria-label="Stories shaped in camera and in the edit."
+              aria-label="Shawn James N. Camara"
               className="mt-5 font-display text-[38px] leading-[.98] tracking-[-.045em] md:text-[clamp(50px,5.4vw,78px)]"
             >
-              <MotionWords text="Stories shaped in camera and in the edit." />
+              <MotionWords text="Shawn James N. Camara" />
             </h2>
-            <p className="mt-7 max-w-xl text-sm leading-7 text-[#c9c5bd] md:text-[15px] md:leading-8">
-              I&apos;m{" "}
-              <strong className="font-medium text-white">
-                Shawn James N. Camara
-              </strong>
-              , a Quezon City-based multimedia creative and 2026 Multimedia Arts
-              graduate from STI College Novaliches, specializing in{" "}
-              <strong className="font-medium text-white">
-                photography, videography, editing, graphic design, filmmaking,
-                and creative direction
-              </strong>
-              .
+            <p className="mt-7 max-w-xl text-base leading-8 text-[#c9c5bd]">
+              I’m a photographer and filmmaker based in Quezon City. I’ve worked
+              independently since 2019, shooting portraits, events and property
+              interiors. My nightlife work includes Alibi Music Lounge and Corte Ibiza.
             </p>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-[#c9c5bd] md:text-[15px] md:leading-8">
-              Working independently since{" "}
-              <strong className="font-medium text-white">2019</strong>, I take
-              projects from concept and shooting through editing and delivery,
-              including films, short-form content, client work, and Airbnb and
-              real-estate photography.
+            <p className="mt-4 max-w-xl text-base leading-8 text-[#c9c5bd]">
+              I also work on creative direction, editing and graphic design.
+              I studied Multimedia Arts at STI College Novaliches, where I made
+              the short film <em>Pasanin</em> for my capstone project.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -670,33 +600,16 @@ function Home() {
         className="border-b border-white/15 bg-[#11100f] py-20 md:py-24"
       >
         <div className={wrap}>
-          <div className="mb-14 grid gap-5 md:grid-cols-[.7fr_1.3fr] md:items-end md:gap-16">
-            <span className={eyebrow}>What I do</span>
-            <h2
-              data-motion-text="words"
-              aria-label="Production shaped around the story."
-              className="font-sans text-[clamp(38px,5vw,72px)] font-medium leading-[.95] tracking-[-.055em]"
-            >
-              <MotionWords text="Production shaped around the story." />
-            </h2>
-          </div>
-          <div data-reveal-group className="grid border-t border-white/15 md:grid-cols-2">
-            {services.map(([, title, description], index) => (
+          <SectionTitle text="Services" />
+          <div data-reveal-group className="mt-10 border-t border-white/15">
+            {services.map(([, title, description]) => (
               <article
                 key={title}
                 data-reveal-item
-                className={`group grid min-h-48 content-between border-b border-white/15 py-7 md:min-h-56 md:px-8 md:py-8 ${index % 2 === 0 ? "md:border-r" : ""}`}
+                className="grid items-baseline gap-3 border-b border-white/15 py-7 md:grid-cols-2 md:gap-12 md:py-9"
               >
-                <div className="flex items-start justify-between">
-                  <span className="text-[11px] uppercase tracking-[.16em] text-[#969188]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <ArrowUpRight className="text-[#817d75] transition duration-500 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-white" size={18} />
-                </div>
-                <div>
-                  <h3 className="font-display text-3xl tracking-[-.035em] md:text-4xl">{title}</h3>
-                  <p className="mt-3 max-w-sm text-sm leading-6 text-[#aaa69d]">{description}</p>
-                </div>
+                <h3 className="font-display text-3xl tracking-[-.035em] md:text-4xl">{title}</h3>
+                <p className="max-w-lg text-base leading-7 text-[#b7b0a8]">{description}</p>
               </article>
             ))}
           </div>
@@ -709,6 +622,18 @@ function Home() {
   );
 }
 
+function SectionTitle({ text }: { text: string }) {
+  return (
+    <h2
+      data-motion-text="words"
+      aria-label={text}
+      className="font-display text-[clamp(40px,5.6vw,80px)] leading-[1.04] tracking-[-.045em]"
+    >
+      <MotionWords text={text} />
+    </h2>
+  );
+}
+
 function SelectedStories() {
   return (
     <section
@@ -717,26 +642,11 @@ function SelectedStories() {
       className="relative border-b border-white/15 bg-[#12100f] py-20 md:py-28"
     >
       <div className={wrap}>
-        <div className="grid gap-8 border-b border-white/15 pb-14 md:grid-cols-[.75fr_1.25fr] md:items-end md:pb-20">
-          <div>
-            <span className={eyebrow}>Selected stories / 01—03</span>
-            <h2
-              data-motion-text="words"
-              aria-label="Projects with a point of view."
-              className="mt-5 max-w-4xl font-sans text-[clamp(44px,6.8vw,104px)] font-medium leading-[.9] tracking-[-.065em]"
-            >
-              <MotionWords text="Projects with a point of view." />
-            </h2>
-          </div>
-          <p className="max-w-lg text-base leading-8 text-[#b7b0a8] md:justify-self-end">
-            Three bodies of work showing how an atmosphere, an idea, or a
-            moving subject becomes a complete visual story.
-          </p>
-        </div>
+        <SectionTitle text="Project stories" />
 
-        <div className="relative grid md:grid-cols-[.38fr_.62fr] md:gap-16">
+        <div className="relative grid md:grid-cols-[.25fr_.75fr] md:gap-16">
           <aside className="hidden md:block">
-            <div className="sticky top-24 flex h-[calc(100vh-6rem)] flex-col justify-between py-16">
+            <div className="sticky top-24 py-16">
               <div>
                 <span className={eyebrow}>Now viewing</span>
                 <div className="mt-5 flex items-end gap-4">
@@ -746,7 +656,7 @@ function SelectedStories() {
                   >
                     01
                   </span>
-                  <span className="pb-2 text-[10px] uppercase tracking-[.16em] text-[#77736c]">
+                  <span className="pb-2 text-xs uppercase tracking-[.16em] text-[#aaa69d]">
                     / 03
                   </span>
                 </div>
@@ -756,13 +666,6 @@ function SelectedStories() {
                 >
                   Nightlife
                 </p>
-              </div>
-              <div className="relative size-44">
-                <span className="absolute inset-0 rounded-full border border-white/15" />
-                <span className="absolute inset-5 rounded-full border border-[var(--accent)]/70" />
-                <span className="absolute left-1/2 top-0 h-full w-px bg-white/10" />
-                <span className="absolute left-0 top-1/2 h-px w-full bg-white/10" />
-                <span className="absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 bg-[var(--accent)]" />
               </div>
             </div>
           </aside>
@@ -775,24 +678,25 @@ function SelectedStories() {
                 data-story-index={study.index}
                 data-story-title-value={study.shortTitle}
                 data-story-accent={study.accent}
-                className="flex min-h-[76svh] items-center border-b border-white/15 py-12 last:border-0 md:min-h-[84vh] md:py-16"
+                className="py-8 md:py-14"
               >
                 <Link
                   to={`/projects/${study.slug}`}
                   data-directional-card
-                  data-cursor-label="Read story"
-                  className="group relative block w-full overflow-hidden bg-[#1b1817]"
+                  className="group relative block w-full overflow-hidden focus-visible:outline-offset-[-4px]"
                 >
                   <div
                     data-image-reveal
-                    className="relative h-[58svh] overflow-hidden md:h-[68vh]"
+                    className="relative overflow-hidden"
                   >
                     <img
+                      width={study.hero.width}
+                      height={study.hero.height}
                       src={study.hero.src}
                       alt={study.hero.alt}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+                      className="h-auto max-h-[80svh] w-full object-contain transition-[filter] group-hover:brightness-110"
                     />
                     <ImageShutter />
                     <span
@@ -801,18 +705,12 @@ function SelectedStories() {
                       className="directional-wash"
                       style={{ backgroundColor: study.accent }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/25" />
-                    <FrameRegister
-                      index={study.index}
-                      label={study.category}
-                      quiet
-                    />
-                    <div className="absolute inset-x-6 bottom-6 z-20 md:inset-x-10 md:bottom-10">
-                      <p className="text-[10px] uppercase tracking-[.17em] text-white/70">
-                        {study.category} / {study.year}
+                    <div className="relative z-20 mt-5">
+                      <p className="media-label text-xs uppercase tracking-[.17em]">
+                        {study.category} <span className="whitespace-nowrap">/ {study.year}</span>
                       </p>
                       <div className="mt-3 flex items-end justify-between gap-6">
-                        <h3 className="font-display text-[clamp(48px,7vw,104px)] leading-[.86] tracking-[-.055em]">
+                        <h3 className="font-display text-[clamp(38px,6vw,86px)] leading-[.86] tracking-[-.055em]">
                           {study.title}
                         </h3>
                         <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/50 transition duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-black">
@@ -821,11 +719,11 @@ function SelectedStories() {
                       </div>
                     </div>
                   </div>
-                  <div className="grid gap-5 border-t border-white/15 px-6 py-6 md:grid-cols-[1fr_auto] md:items-center md:px-10">
+                  <div className="grid gap-5 pt-5 md:grid-cols-[1fr_auto] md:items-center">
                     <p className="max-w-2xl text-sm leading-7 text-[#b7b0a8]">
                       {study.summary}
                     </p>
-                    <span className="text-[10px] uppercase tracking-[.16em] text-[#d29aa4]">
+                    <span className="text-xs uppercase tracking-[.16em] text-[#d29aa4]">
                       Read case study
                     </span>
                   </div>
@@ -848,7 +746,6 @@ function Experience() {
       copy: "Photography, reels, promotional videos, and event visuals for models, brands, Alibi Music Lounge, Corte Ibiza, and other clients.",
       image: "/assets/nightlife-dj.webp",
       alt: "DJ performing under blue and violet venue lighting",
-      imageFit: "cover",
       tags: ["Nightlife", "Events", "Reels", "Photography"],
     },
     {
@@ -872,20 +769,8 @@ function Experience() {
   ];
   return (
     <section id="experience" className="experience-story bg-[#0e0e0e]">
-      <div
-        className={`${wrap} flex min-h-[48vh] flex-col justify-end py-20 md:min-h-[58vh] md:py-24`}
-      >
-        <span className={eyebrow}>Experience and education</span>
-        <h2
-          data-motion-text="words"
-          aria-label="Seven years of making, learning, and delivering."
-          className="mt-5 max-w-6xl font-sans text-[clamp(44px,7vw,108px)] font-medium leading-[.9] tracking-[-.065em]"
-        >
-          <MotionWords text="Seven years of making, learning, and delivering." />
-        </h2>
-        <div className="mt-10 flex items-center gap-5 text-[11px] uppercase tracking-[.16em] text-[#aaa69d]">
-          <ArrowDown size={17} /> Scroll to view experience
-        </div>
+      <div className={`${wrap} py-14 md:py-20`}>
+        <SectionTitle text="Experience and education" />
       </div>
       {chapters.map((chapter) => (
         <ExperienceChapter key={chapter.number} {...chapter} />
@@ -901,7 +786,6 @@ interface ExperienceChapterProps {
   copy: string;
   image: string;
   alt: string;
-  imageFit?: "cover" | "contain" | "fill";
   tags: string[];
 }
 
@@ -912,32 +796,23 @@ function ExperienceChapter({
   copy,
   image,
   alt,
-  imageFit = "cover",
   tags,
 }: ExperienceChapterProps) {
   return (
-    <article
-      data-parallax-section
-      className="relative min-h-[78svh] border-t border-white/15 md:min-h-[82vh]"
-    >
-      <div className="group relative min-h-[78svh] overflow-hidden bg-[#111] md:min-h-[82vh]">
+    <article className="border-t border-white/15 bg-[#111]">
+      <div className={`${wrap} grid items-center gap-8 py-12 md:grid-cols-2 md:gap-14 md:py-20`}>
         <img
-          data-parallax-image
-          data-parallax-speed="0.08"
+          width={1400}
+          height={1050}
           src={image}
           alt={alt}
           loading="lazy"
           decoding="async"
-          className={`absolute -inset-y-[5%] inset-x-0 h-[110%] w-full ${imageFit === "contain" ? "object-contain" : imageFit === "fill" ? "object-fill" : "object-cover"} md:will-change-transform`}
+          className="max-h-[75svh] w-full object-contain"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/90 via-black/35 to-black/20" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-        <div
-          data-reveal-group
-          className={`${wrap} relative z-10 flex min-h-[78svh] flex-col justify-between py-12 md:min-h-[82vh] md:py-20`}
-        >
+        <div data-reveal-group className="grid gap-8">
           <div className="flex items-center justify-between">
-            <span className="text-[9px] uppercase tracking-[.22em] text-white/70">
+            <span className="media-label text-xs uppercase tracking-[.22em]">
               {label}
             </span>
             <span className="font-display text-4xl italic text-white/60">
@@ -948,7 +823,7 @@ function ExperienceChapter({
             <h3
               data-motion-text="words"
               aria-label={String(title)}
-              className="max-w-4xl font-display text-[clamp(46px,6.5vw,94px)] leading-[.9] tracking-[-.05em]"
+              className="max-w-4xl font-display text-[clamp(36px,4.4vw,72px)] leading-[.9] tracking-[-.05em]"
             >
               <MotionWords text={String(title)} />
             </h3>
@@ -959,7 +834,7 @@ function ExperienceChapter({
               {tags.map((tag) => (
                 <span
                   key={tag}
-                  className="border border-white/30 bg-black/15 px-3 py-2 text-[11px] uppercase tracking-[.13em] backdrop-blur-md"
+                  className="border border-white/30 bg-black/65 px-3 py-2 text-xs uppercase tracking-[.13em] backdrop-blur-md"
                 >
                   {tag}
                 </span>
@@ -973,7 +848,7 @@ function ExperienceChapter({
 }
 
 function VisualArchive() {
-  const { overlay, openOverlay, replaceOverlay, closeLayer } =
+  const { overlay, openOverlay, stepImageOverlay, closeLayer } =
     useNavigationLayers();
   const activeImageIndex =
     overlay?.kind === "image" && overlay.source === "visual-archive"
@@ -981,107 +856,52 @@ function VisualArchive() {
       : -1;
   const activeArchiveItem =
     activeImageIndex >= 0 ? visualArchive[activeImageIndex] : undefined;
-  const showPrevious = () => {
-    if (activeImageIndex < 0) return;
-    const nextItem =
-      visualArchive[
-        (activeImageIndex - 1 + visualArchive.length) % visualArchive.length
-      ];
-    if (nextItem)
-      replaceOverlay({
-        kind: "image",
-        source: "visual-archive",
-        id: nextItem.id,
-      });
-  };
-  const showNext = () => {
-    if (activeImageIndex < 0) return;
-    const nextItem = visualArchive[(activeImageIndex + 1) % visualArchive.length];
-    if (nextItem)
-      replaceOverlay({
-        kind: "image",
-        source: "visual-archive",
-        id: nextItem.id,
-      });
-  };
-
   return (
     <section id="selected-work" className="overflow-hidden border-b border-white/15 bg-[#0f0f0e] py-20 md:py-28">
       <div className={wrap}>
-        <div className="grid items-end gap-8 md:grid-cols-[1.2fr_.8fr]">
-          <div>
-            <span className={eyebrow}>Selected work / 2019—2026</span>
-            <h2
-              data-motion-text="words"
-              aria-label="A visual practice across people, places, and motion."
-              className="mt-5 max-w-5xl font-sans text-[clamp(44px,7vw,104px)] font-medium leading-[.9] tracking-[-.065em]"
-            >
-              <MotionWords text="A visual practice across people, places, and motion." />
-            </h2>
-          </div>
-          <p className="max-w-sm pb-2 text-sm leading-7 text-[#969188] md:justify-self-end">
-            A selection of nightlife, portraits, fashion, live events, film
-            production, and interior photography.
-          </p>
-        </div>
+        <SectionTitle text="Selected photographs" />
       </div>
 
-      <div className="mt-14 grid auto-rows-[170px] grid-cols-2 gap-px bg-white/15 px-px md:auto-rows-[250px] md:grid-flow-dense md:grid-cols-12">
-        {visualArchive.slice(0, 6).map((item, index) => {
-          const layout = [
-            "col-span-2 row-span-3 md:col-span-5 md:row-span-3",
-            "row-span-2 md:col-span-3 md:row-span-2",
-            "row-span-2 md:col-span-4 md:row-span-2",
-            "col-span-2 md:col-span-3 md:row-span-1",
-            "col-span-2 row-span-2 md:col-span-4 md:row-span-2",
-            "col-span-2 row-span-2 md:col-span-5 md:row-span-2",
-          ][index];
-          return (
-            <button
-              key={item.id}
-              type="button"
-              data-image-reveal
-              data-directional-card
-              data-cursor-label="View"
-              onClick={() =>
-                openOverlay({
-                  kind: "image",
-                  source: "visual-archive",
-                  id: item.id,
-                })
-              }
-              className={`${layout} group relative m-0 cursor-zoom-in overflow-hidden bg-[#20201f] text-left`}
-              aria-label={`View ${item.label}`}
-            >
-              <img
-                src={item.src}
-                alt={item.label}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.035]"
-              />
-              <ImageShutter />
-              <span
-                data-directional-wash
-                aria-hidden="true"
-                className="directional-wash bg-[var(--accent)]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10 opacity-70 transition group-hover:opacity-40" />
-              <span className="absolute inset-x-4 bottom-4 flex items-end justify-between text-[9px] uppercase tracking-[.18em] text-white/80 md:inset-x-6 md:bottom-5">
-                <span>{item.label}</span>
-                <span>{item.number}</span>
-              </span>
-            </button>
-          );
-        })}
+      <div className={`${wrap} mt-10 grid gap-6 md:gap-8`}>
+        {[visualArchive.slice(0, 3), visualArchive.slice(3, 6)].map((row) => (
+          <div key={row[0]?.id} className="grid gap-6 md:flex md:gap-3">
+            {row.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  openOverlay({
+                    kind: "image",
+                    source: "visual-archive",
+                    id: item.id,
+                  })
+                }
+                className="group flex min-w-0 cursor-zoom-in flex-col text-left md:basis-0"
+                style={{ flexGrow: item.width / item.height }}
+                aria-label={`View ${item.label}`}
+              >
+                <img
+                  src={item.src}
+                  alt={item.label}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto max-h-[80svh] w-full object-contain transition-[filter] group-hover:brightness-110"
+                />
+                <span className="mt-3 flex w-full items-baseline justify-between gap-2 text-xs uppercase tracking-[.09em] text-[#c9c5bd] group-hover:text-white">
+                  <span>{item.label}</span>
+                  <span className="md:max-lg:hidden">{item.number}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ))}
       </div>
 
       <div
         className={`${wrap} mt-14 flex flex-col items-start gap-7 border-t border-white/15 pt-7 md:gap-8`}
       >
-        <p className="max-w-xl font-sans text-xl font-medium tracking-[-.035em] text-[#b7b0a8] md:text-3xl">
-          Six frames here. The complete archive is organized by discipline.
-        </p>
         <Link
           to="/projects"
           data-magnetic
@@ -1102,8 +922,8 @@ function VisualArchive() {
           counter={activeArchiveItem.number}
           total={visualArchive.length}
           onClose={closeLayer}
-          onPrevious={showPrevious}
-          onNext={showNext}
+          onPrevious={() => stepImageOverlay("visual-archive", visualArchive, -1)}
+          onNext={() => stepImageOverlay("visual-archive", visualArchive, 1)}
         />
       )}
     </section>
@@ -1113,7 +933,7 @@ function VisualArchive() {
 function Projects() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { overlay, openOverlay, replaceOverlay, closeLayer } =
+  const { overlay, openOverlay, stepImageOverlay, closeLayer } =
     useNavigationLayers();
   const archiveGrid = useRef<HTMLDivElement>(null);
   const archiveQuery = useMemo(() => {
@@ -1227,7 +1047,7 @@ function Projects() {
     const target = Math.min(Math.max(nextPage, 1), totalPages);
     if (target === page) return;
     const params = new URLSearchParams(
-      removeLayerSearchParams(location.search),
+      removeLayerSearchParams(window.location.search),
     );
     if (target === 1) params.delete("page");
     else params.set("page", String(target));
@@ -1272,43 +1092,35 @@ function Projects() {
 
       <section id="archive" className="border-t border-white/15 pt-20 md:pt-32">
         <div className={wrap}>
-          <div className="grid items-end gap-8 md:grid-cols-[1.2fr_.8fr]">
-            <div>
-              <span className={eyebrow}>Complete archive</span>
-              <h2
-                data-motion-text="words"
-                aria-label="Find the full body of work."
-                className="mt-5 max-w-5xl font-sans text-[clamp(44px,7vw,100px)] font-medium leading-[.9] tracking-[-.065em]"
-              >
-                <MotionWords text="Find the full body of work." />
-              </h2>
-            </div>
-            <p className="max-w-sm pb-2 text-sm leading-7 text-[#969188] md:justify-self-end">
-              Choose a category, browse the pages, and click any photo or video
-              to view it at full size.
-            </p>
-          </div>
+          <SectionTitle text="Full archive" />
         </div>
-        <div className="sticky top-24 z-30 mt-14 border-y border-white/15 bg-[#101010]/95 backdrop-blur-xl">
-          <div className={`${wrap} flex items-center justify-between gap-6 py-2`}>
-            <div className="mobile-swipe filter-scroll flex min-w-0 flex-nowrap items-center gap-6 overflow-x-auto md:gap-8">
+        <div className="sticky top-16 z-30 mt-8 bg-[#101010] md:top-[72px]">
+          <div className={`${wrap} flex items-center justify-between gap-3 border-b border-white/15 py-2`}>
+            <select
+              aria-label="Filter projects"
+              value={filterSlug}
+              onChange={(event) => changeFilter(event.target.value)}
+              className="min-h-11 min-w-0 bg-transparent pr-2 text-base text-white min-[960px]:hidden"
+            >
+              {archiveFilters.map(({ slug, label }) => (
+                <option key={slug} value={slug}>{label}</option>
+              ))}
+            </select>
+            <div className="hidden items-center gap-5 min-[960px]:flex xl:gap-8">
               {archiveFilters.map(({ label, slug }) => (
                 <button
                   type="button"
                   key={label}
                   onClick={() => changeFilter(slug)}
                   aria-pressed={filter === label}
-                  className={`relative flex min-h-11 shrink-0 items-center py-2 text-[11px] uppercase tracking-[.13em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${filter === label ? "text-white" : "text-[#969188] hover:text-white"}`}
+                  className={`min-h-11 min-w-11 text-sm transition-colors ${filter === label ? "text-white underline decoration-1 underline-offset-8" : "text-[#aaa69d] hover:text-white"}`}
                 >
-                  <span>{label}</span>
-                  <span
-                    className={`absolute inset-x-0 bottom-0 h-px origin-left bg-white transition-transform duration-500 ${filter === label ? "scale-x-100" : "scale-x-0"}`}
-                  />
+                  {label}
                 </button>
               ))}
             </div>
             {totalPages > 1 && (
-              <div className="hidden md:block">
+              <div>
                 <ArchivePagination
                   page={page}
                   totalPages={totalPages}
@@ -1325,21 +1137,19 @@ function Projects() {
         </p>
         <div
           ref={archiveGrid}
-          className="archive-editorial mt-1 grid scroll-mt-20 grid-cols-2 gap-1 px-1 md:auto-rows-[180px] md:grid-cols-12"
+          className={`${wrap} photo-rows mt-6 scroll-mt-20`}
         >
-          {shown.map((item, index) =>
+          {shown.map((item) =>
             item.video ? (
               <EditorialProject
                 key={item.id}
                 item={item}
-                index={index}
                 onPlay={() => openOverlay({ kind: "video", id: item.id })}
               />
             ) : (
               <EditorialProject
                 key={item.id}
                 item={item}
-                index={index}
                 onView={() =>
                   openOverlay({ kind: "image", source: "projects", id: item.id })
                 }
@@ -1374,33 +1184,8 @@ function Projects() {
           counter={String(activeImageIndex + 1).padStart(2, "0")}
           total={imageNavigationProjects.length}
           onClose={closeLayer}
-          onPrevious={() => {
-            if (activeImageIndex < 0) return;
-            const nextImage =
-              imageNavigationProjects[
-                (activeImageIndex - 1 + imageNavigationProjects.length) %
-                  imageNavigationProjects.length
-              ];
-            if (nextImage)
-              replaceOverlay({
-                kind: "image",
-                source: "projects",
-                id: nextImage.id,
-              });
-          }}
-          onNext={() => {
-            if (activeImageIndex < 0) return;
-            const nextImage =
-              imageNavigationProjects[
-                (activeImageIndex + 1) % imageNavigationProjects.length
-              ];
-            if (nextImage)
-              replaceOverlay({
-                kind: "image",
-                source: "projects",
-                id: nextImage.id,
-              });
-          }}
+          onPrevious={() => stepImageOverlay("projects", imageNavigationProjects, -1)}
+          onNext={() => stepImageOverlay("projects", imageNavigationProjects, 1)}
         />
       )}
 
@@ -1438,67 +1223,63 @@ function CaseStudyHero({ study }: { study: CaseStudy }) {
   return (
     <section
       data-hero
-      data-parallax-section
-      data-mouse-parallax
-      className="relative min-h-dvh overflow-hidden bg-[#211b19]"
+      className="border-b border-white/15"
     >
-      <div data-hero-media className="absolute inset-0 overflow-hidden">
-        <img
-          data-parallax-image
-          data-parallax-speed="0.065"
-          data-mouse-depth="0.35"
-          src={study.hero.src}
-          alt={study.hero.alt}
-          fetchPriority="high"
-          decoding="async"
-          className="absolute -inset-y-[4%] inset-x-0 h-[108%] w-full object-cover md:will-change-transform"
-        />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/35 to-black/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/35" />
-      <FrameRegister index={study.index} label={study.category} />
-      <div className={`${wrap} relative z-10 flex min-h-dvh flex-col justify-between pb-10 pt-28 md:pb-14 md:pt-32`}>
-        <div className="flex items-center justify-between gap-5">
-          <Link
-            to="/projects#projects-featured"
-            data-hero-copy
-            className="group flex items-center gap-3 text-[10px] uppercase tracking-[.16em] text-white/75 hover:text-white"
-          >
-            <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
-            Project archive
-          </Link>
-          <span data-hero-copy className="text-[10px] uppercase tracking-[.16em] text-white/65">
-            {study.year}
-          </span>
+      <div className={`${wrap} grid items-center gap-8 pb-12 pt-24 md:grid-cols-2 md:gap-12 md:pb-16 md:pt-32`}>
+        <div data-hero-media className="md:order-last">
+          <img
+            width={study.hero.width}
+            height={study.hero.height}
+            src={study.hero.src}
+            alt={study.hero.alt}
+            fetchPriority="high"
+            decoding="async"
+            className="max-h-[72svh] w-full object-contain"
+          />
         </div>
-
-        <div>
-          <p data-hero-copy className="mb-5 text-[10px] uppercase tracking-[.18em] text-white/70">
-            {study.category}
-          </p>
-          <h1
-            aria-label={study.title}
-            className="max-w-6xl font-display text-[clamp(68px,13vw,188px)] uppercase leading-[.78] tracking-[-.065em]"
-          >
-            {study.title.split(/\s+/).map((word) => (
-              <span key={word} aria-hidden="true" className="hero-line-mask block">
-                <span data-hero-line className="block">
-                  {word}
-                </span>
-              </span>
-            ))}
-          </h1>
-          <div className="mt-7 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
-            <p data-hero-copy className="max-w-xl text-sm leading-7 text-white/80 md:text-base md:leading-8">
-              {study.summary}
-            </p>
+        <div className="grid gap-8">
+          <div className="flex items-center justify-between gap-5">
             <Link
-              data-hero-cta
-              to="#story"
-              className="hidden items-center gap-3 text-[10px] uppercase tracking-[.16em] text-white/75 md:flex"
+              to="/projects#projects-featured"
+              data-hero-copy
+              className="group flex min-h-11 items-center gap-3 text-xs uppercase tracking-[.16em] text-white/75 hover:text-white"
             >
-              Enter the story <ArrowDown size={15} />
+              <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-1" />
+              Project archive
             </Link>
+            <span data-hero-copy className="media-label text-xs uppercase tracking-[.16em]">
+              {study.year}
+            </span>
+          </div>
+
+          <div>
+            <p data-hero-copy className="media-label mb-5 text-xs uppercase tracking-[.18em]">
+              {study.category}
+            </p>
+            <h1
+              aria-label={study.title}
+              className="max-w-6xl font-display text-[clamp(42px,11vw,140px)] md:text-[clamp(44px,7.7vw,108px)] uppercase leading-[.78] tracking-[-.065em]"
+            >
+              {study.title.split(/\s+/).map((word) => (
+                <span key={word} aria-hidden="true" className="hero-line-mask block">
+                  <span data-hero-line className="block">
+                    {word}
+                  </span>
+                </span>
+              ))}
+            </h1>
+            <div className="mt-7 grid gap-4">
+              <p data-hero-copy className="max-w-xl text-sm leading-7 text-white/80 md:text-base md:leading-8">
+                {study.summary}
+              </p>
+              <Link
+                data-hero-cta
+                to="#story"
+                className="hidden min-h-11 items-center gap-3 text-xs uppercase tracking-[.16em] text-white/75 md:flex"
+              >
+                Enter the story <ArrowDown size={15} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
@@ -1507,18 +1288,26 @@ function CaseStudyHero({ study }: { study: CaseStudy }) {
 }
 
 function CaseStudyOverview({ study }: { study: CaseStudy }) {
+  const headingFact =
+    study.facts.find(([label, value]) => label === "Output" && value) ??
+    study.facts.find(([label, value]) => label === "Format" && value);
+  const heading = headingFact?.[1] ?? study.category;
+  const facts = study.facts.filter((fact) => fact !== headingFact);
+
   return (
     <section className="border-b border-white/15 bg-[#141311] py-20 md:py-28">
       <div className={wrap}>
         <div className="grid gap-12 md:grid-cols-[1.15fr_.85fr] md:gap-24">
           <div>
-            <span className={eyebrow}>The project</span>
+            <span className={eyebrow}>
+              {headingFact ? `The project / ${headingFact[0]}` : "The project"}
+            </span>
             <h2
               data-motion-text="words"
-              aria-label={study.summary}
+              aria-label={heading}
               className="mt-5 max-w-4xl font-sans text-[clamp(38px,5.2vw,76px)] font-medium leading-[.95] tracking-[-.06em]"
             >
-              <MotionWords text={study.summary} />
+              <MotionWords text={heading} />
             </h2>
           </div>
           <div data-reveal-group className="md:pt-10">
@@ -1529,7 +1318,7 @@ function CaseStudyOverview({ study }: { study: CaseStudy }) {
               {study.roles.map((role) => (
                 <span
                   key={role}
-                  className="border border-white/20 px-3 py-2 text-[10px] uppercase tracking-[.13em] text-[#c6c0b7]"
+                  className="border border-white/20 px-3 py-2 text-xs uppercase tracking-[.13em] text-[#c6c0b7]"
                 >
                   {role}
                 </span>
@@ -1537,8 +1326,8 @@ function CaseStudyOverview({ study }: { study: CaseStudy }) {
             </div>
           </div>
         </div>
-        <dl className="mt-16 grid border-y border-white/15 md:grid-cols-3">
-          {study.facts.map(([label, value], index) => (
+        <dl className="mt-16 grid border-y border-white/15 md:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+          {facts.map(([label, value], index) => (
             <div
               key={label}
               className={`grid min-h-32 content-center gap-3 border-b border-white/15 py-6 last:border-b-0 md:border-b-0 md:px-8 ${index > 0 ? "md:border-l" : ""}`}
@@ -1565,31 +1354,28 @@ function CaseStudyNarrative({ study }: { study: CaseStudy }) {
     >
       <div className={`${wrap} grid md:grid-cols-[1.08fr_.92fr] md:gap-16`}>
         <div className="relative hidden md:block">
-          <div className="sticky top-0 h-dvh py-6">
+          <div className="sticky top-20 h-[calc(100dvh-5rem)] py-6">
             <div className="relative h-full overflow-hidden bg-[#1b1817]">
               {study.chapters.map((chapter, index) => (
                 <img
                   key={chapter.label}
                   data-story-image
                   data-story-index={String(index + 1).padStart(2, "0")}
+                  width={chapter.width}
+                  height={chapter.height}
                   src={chapter.src}
                   alt=""
                   loading={index === 0 ? "eager" : "lazy"}
                   decoding="async"
-                  className={`absolute inset-0 h-full w-full object-cover ${index === 0 ? "is-initial" : ""}`}
+                  className={`absolute inset-0 h-full w-full bg-[#0d0d0c] object-contain ${index === 0 ? "is-initial" : ""}`}
                 />
               ))}
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
-              <FrameRegister
-                index={study.index}
-                label={`${study.title} / Visual sequence`}
-                quiet
-              />
               <div className="absolute bottom-8 right-8 z-20 flex items-end gap-3 text-white">
                 <span data-story-current className="font-display text-6xl leading-none">
                   01
                 </span>
-                <span className="pb-2 text-[10px] uppercase tracking-[.14em] text-white/60">
+                <span className="media-label mb-1 text-xs uppercase tracking-[.14em]">
                   / 03
                 </span>
               </div>
@@ -1606,17 +1392,18 @@ function CaseStudyNarrative({ study }: { study: CaseStudy }) {
               data-story-title-value={chapter.title}
               className="flex min-h-[82svh] flex-col justify-center border-b border-white/15 py-16 last:border-b-0 md:min-h-dvh md:py-24"
             >
-              <figure className="story-mobile-image relative mb-9 h-[52svh] overflow-hidden bg-[#1b1817] md:hidden">
+              <figure className="story-mobile-image relative mb-9 md:hidden">
                 <img
+                  width={chapter.width}
+                  height={chapter.height}
                   src={chapter.src}
                   alt={chapter.alt}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover"
+                  className="max-h-[80svh] w-full object-contain"
                 />
-                <FrameRegister index={String(index + 1).padStart(2, "0")} quiet />
               </figure>
-              <span className="text-[10px] uppercase tracking-[.17em] text-[var(--accent)]">
+              <span className="text-xs uppercase tracking-[.17em] text-[#d7a4ae]">
                 {chapter.label}
               </span>
               <h2
@@ -1638,44 +1425,28 @@ function CaseStudyNarrative({ study }: { study: CaseStudy }) {
 }
 
 function CaseStudyGallery({ study }: { study: CaseStudy }) {
-  const layouts = [
-    "md:col-span-7 md:row-span-2",
-    "md:col-span-5",
-    "md:col-span-5",
-    "md:col-span-12",
-  ];
   return (
     <section className="border-b border-white/15 bg-[#12110f] py-20 md:py-28">
       <div className={wrap}>
-        <span className={eyebrow}>Selected frames</span>
-        <h2
-          data-motion-text="words"
-          aria-label="The story beyond the hero image."
-          className="mt-5 max-w-5xl font-sans text-[clamp(42px,6.5vw,92px)] font-medium leading-[.9] tracking-[-.065em]"
-        >
-          <MotionWords text="The story beyond the hero image." />
-        </h2>
+        <SectionTitle text="Selected frames" />
       </div>
-      <div className="mt-14 grid gap-px bg-white/15 md:grid-cols-12 md:auto-rows-[360px]">
+      <div className="mt-14 grid items-center gap-4 md:grid-cols-2">
         {study.gallery.map((image, index) => (
           <figure
             key={image.src}
             data-image-reveal
-            className={`${layouts[index] ?? "md:col-span-6"} relative h-[58svh] overflow-hidden bg-[#1b1817] md:h-auto`}
+            className={`relative ${index === study.gallery.length - 1 && index % 2 === 0 ? "md:col-span-2" : ""}`}
           >
             <img
+              width={image.width}
+              height={image.height}
               src={image.src}
               alt={image.alt}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover"
+              className="max-h-[80svh] w-full object-contain"
             />
             <ImageShutter />
-            <FrameRegister
-              index={String(index + 1).padStart(2, "0")}
-              label={study.shortTitle}
-              quiet
-            />
           </figure>
         ))}
       </div>
@@ -1691,15 +1462,16 @@ function NextCaseStudy({ study }: { study: CaseStudy }) {
         <Link
           to={`/projects/${study.slug}`}
           data-directional-card
-          data-cursor-label="Next story"
-          className="group relative mt-6 block h-[66svh] overflow-hidden bg-[#1b1817] md:h-[78vh]"
+          className="group relative mt-6 block overflow-hidden"
         >
           <img
+            width={study.hero.width}
+            height={study.hero.height}
             src={study.hero.src}
             alt={study.hero.alt}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+            className="h-auto max-h-[80svh] w-full object-contain transition-[filter] group-hover:brightness-110"
           />
           <span
             data-directional-wash
@@ -1707,14 +1479,12 @@ function NextCaseStudy({ study }: { study: CaseStudy }) {
             className="directional-wash"
             style={{ backgroundColor: study.accent }}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/25" />
-          <FrameRegister index={study.index} label={study.category} quiet />
-          <div className="absolute inset-x-6 bottom-7 z-20 md:inset-x-10 md:bottom-10">
-            <p className="text-[10px] uppercase tracking-[.17em] text-white/70">
+          <div className="relative z-20 mt-5">
+            <p className="media-label text-xs uppercase tracking-[.17em]">
               {study.category}
             </p>
             <div className="mt-3 flex items-end justify-between gap-6">
-              <h2 className="font-display text-[clamp(54px,9vw,132px)] leading-[.84] tracking-[-.06em]">
+              <h2 className="font-display text-[clamp(40px,7vw,104px)] leading-[.84] tracking-[-.06em]">
                 {study.title}
               </h2>
               <span className="grid size-12 shrink-0 place-items-center rounded-full border border-white/50 transition duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-black">
@@ -1750,22 +1520,35 @@ function ArchivePagination({
     { length: visibleCount },
     (_, index) => start + index,
   );
-  const size = compact ? "size-8 md:size-9" : "size-11";
+  const size = "size-11";
+  const gap = compact ? "gap-0" : "gap-[3px] sm:gap-2";
   return (
     <nav
       aria-label={label}
-      className={`flex shrink-0 items-center justify-center ${compact ? "gap-1" : "gap-2"}`}
+      className={`flex shrink-0 items-center justify-center ${gap}`}
     >
       <button
         type="button"
         onClick={() => onChange(page - 1)}
         disabled={page === 1}
         aria-label="Previous archive page"
-        className={`grid ${size} place-items-center border border-white/25 text-white transition duration-300 hover:border-white hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-white/25 disabled:hover:bg-transparent disabled:hover:text-white`}
+        className={`grid ${size} place-items-center text-[#c9c5bd] transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40`}
       >
-        <ArrowLeft size={compact ? 13 : 16} />
+        <ArrowLeft size={17} />
       </button>
-      <div className={`flex ${compact ? "gap-1" : "gap-2"}`}>
+      {compact && (
+        <select
+          aria-label="Archive page"
+          className="min-h-11 bg-transparent text-sm text-white min-[960px]:hidden"
+          value={page}
+          onChange={(event) => onChange(Number(event.target.value))}
+        >
+          {Array.from({ length: totalPages }, (_, i) => (
+            <option key={i} value={i + 1}>{i + 1} / {totalPages}</option>
+          ))}
+        </select>
+      )}
+      <div className={`${compact ? "hidden min-[960px]:flex" : "flex"} ${gap}`}>
         {pages.map((pageNumber) => (
           <button
             type="button"
@@ -1773,7 +1556,7 @@ function ArchivePagination({
             onClick={() => onChange(pageNumber)}
             aria-label={`Go to archive page ${pageNumber}`}
             aria-current={page === pageNumber ? "page" : undefined}
-            className={`grid ${size} place-items-center border text-[9px] tracking-[.12em] transition duration-300 ${page === pageNumber ? "border-white bg-white text-black" : "border-white/25 text-white hover:border-white"}`}
+            className={`grid ${size} place-items-center text-sm tabular-nums transition-colors ${page === pageNumber ? "text-white underline underline-offset-8" : "text-[#aaa69d] hover:text-white"}`}
           >
             {String(pageNumber).padStart(2, "0")}
           </button>
@@ -1784,9 +1567,9 @@ function ArchivePagination({
         onClick={() => onChange(page + 1)}
         disabled={page === totalPages}
         aria-label="Next archive page"
-        className={`grid ${size} place-items-center border border-white/25 text-white transition duration-300 hover:border-white hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-25 disabled:hover:border-white/25 disabled:hover:bg-transparent disabled:hover:text-white`}
+        className={`grid ${size} place-items-center text-[#c9c5bd] transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-40`}
       >
-        <ArrowRight size={compact ? 13 : 16} />
+        <ArrowRight size={17} />
       </button>
     </nav>
   );
@@ -1797,70 +1580,47 @@ function ProjectsHero() {
     <section
       id="projects-overview"
       data-hero
-      data-parallax-section
-      data-mouse-parallax
-      className="group relative min-h-[calc(100vh-6rem)] overflow-hidden border-b border-white/15"
+      className="relative isolate flex min-h-svh items-end overflow-hidden bg-[#151514]"
     >
-      <div data-hero-media className="absolute inset-0 overflow-hidden">
-        <img
-          data-parallax-image
-          data-parallax-speed="0.08"
-          data-mouse-depth="0.35"
-          src="/assets/projects-hero-portrait.webp"
-          alt="Portrait of a woman holding a celebration cake"
-          fetchPriority="high"
-          decoding="async"
-          className="absolute -inset-y-[5%] inset-x-0 h-[110%] w-full object-cover md:will-change-transform"
-        />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/35 to-black/20" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
-      <FrameRegister index="00" label="Aghimuan / Project archive" />
-      <div
-        className={`${wrap} relative z-10 flex min-h-[calc(100vh-6rem)] flex-col justify-between pb-12 pt-32 md:pb-16 md:pt-36`}
-      >
-        <div className="flex justify-between">
-          <span data-hero-copy className={eyebrow}>
-            Project archive / 2019—Present
-          </span>
-          <span data-hero-copy className={eyebrow}>
-            Photography + Video
-          </span>
-        </div>
-        <div>
-          <h1
-            aria-label="Project archive"
-            className="font-display text-[clamp(64px,12vw,178px)] uppercase leading-[.82] tracking-[-.06em]"
-          >
-            <span aria-hidden="true" className="hero-line-mask block">
-              <span data-hero-line className="block">
-                Project
-              </span>
-            </span>
-            <span aria-hidden="true" className="hero-line-mask block">
-              <em data-hero-line className="block text-[#b7b0a3]">
-                archive.
-              </em>
-            </span>
-          </h1>
-          <div className="mt-9 flex items-end justify-between">
-            <p data-hero-copy className="max-w-sm text-sm leading-7 text-white/70">
-              Browse portraits, events, nightlife, automotive, property,
-              fashion, and video projects.
-            </p>
-            <Link
-              data-hero-cta
-              to="#projects-featured"
-              className="hidden items-center gap-3 text-[11px] uppercase tracking-[.16em] md:flex"
-            >
-              View selected projects{" "}
-              <ArrowDown size={16} />
-            </Link>
-          </div>
-        </div>
+      <img
+        width={1400}
+        height={665}
+        src="/assets/projects-hero-portrait.webp"
+        alt="Portrait of a woman holding a celebration cake"
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[55%_top] md:object-[12%_top]"
+      />
+      <div aria-hidden="true" className="archive-hero-shade absolute inset-0 -z-10" />
+      <div className={`${wrap} pb-[8svh] pt-28 md:pt-36`}>
+        <p data-hero-copy className="mb-6 text-xs uppercase tracking-[.15em] text-white/90">
+          Photography + Video &nbsp; / &nbsp; 2019—Present
+        </p>
+        <h1
+          aria-label="Project archive"
+          className="font-display text-[clamp(48px,15vw,92px)] uppercase leading-[.9] tracking-[-.055em] text-[#f4f1eb] md:text-[clamp(72px,8.6vw,142px)]"
+        >
+          <span aria-hidden="true" data-hero-line className="block">Project</span>
+          <em aria-hidden="true" data-hero-line className="block">archive.</em>
+        </h1>
+        <p data-hero-copy className="mt-6 max-w-sm text-sm leading-6 text-white/90 md:text-base">
+          Browse portraits, events, nightlife, automotive, property,
+          fashion, and video projects.
+        </p>
+        <Link
+          data-hero-cta
+          to="#projects-featured"
+          className="mt-5 inline-flex min-h-11 items-center gap-3 text-xs uppercase tracking-[.14em] text-white hover:underline"
+        >
+          View selected projects <ArrowDown size={16} />
+        </Link>
       </div>
     </section>
   );
+}
+
+function photoStyle(item: Project) {
+  return { "--photo-ratio": item.width / item.height } as CSSProperties;
 }
 
 function FeaturedProjects({
@@ -1870,46 +1630,28 @@ function FeaturedProjects({
   items: Project[];
   onOpen: (id: string) => void;
 }) {
-  const layouts = [
-    "h-[68svh] md:col-span-7 md:h-[76vh]",
-    "h-[50svh] md:col-span-5 md:h-[76vh]",
-    "h-[50svh] md:col-span-5 md:h-[62vh]",
-    "h-[50svh] md:col-span-7 md:h-[62vh]",
-    "h-[62svh] md:col-span-12 md:h-[76vh]",
-  ];
-
   return (
     <section id="projects-featured" className="border-b border-white/15 bg-[#101010]">
-      <div className={`${wrap} grid gap-8 py-14 md:grid-cols-[.9fr_1.1fr] md:items-end md:py-20`}>
-        <div>
-          <span className={eyebrow}>Selected projects / 01—05</span>
-          <h2
-            data-motion-text="words"
-            aria-label="Five disciplines. One point of view."
-            className="mt-5 max-w-3xl font-sans text-[clamp(44px,6vw,86px)] font-medium leading-[.9] tracking-[-.065em]"
-          >
-            <MotionWords text="Five disciplines. One point of view." />
-          </h2>
-        </div>
-        <p className="max-w-md text-sm leading-7 text-[#969188] md:justify-self-end">
-          A concise edit spanning portraiture, live performance, automotive,
-          events, and narrative film. Selected frames open into deeper stories.
-        </p>
+      <div className={`${wrap} py-14 md:py-20`}>
+        <SectionTitle text="Selected projects" />
       </div>
-      <div className="grid grid-cols-1 gap-px bg-white/15 md:grid-cols-12">
-        {items.map((item, index) => (
+      <div className={`${wrap} photo-rows pb-14 md:[--row-height:24rem]`}>
+        {items.map((item) => (
           <figure
             key={item.id}
             data-image-reveal
             data-directional-card
-            className={`${layouts[index] ?? layouts[0]} group relative m-0 overflow-hidden bg-[#1a1a19]`}
+            className="group relative overflow-hidden"
+            style={photoStyle(item)}
           >
             <img
+              width={item.width}
+              height={item.height}
               src={item.image}
               alt={item.alt}
               loading="lazy"
               decoding="async"
-              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none"
+              className="h-auto max-h-[80svh] w-full object-contain transition-[filter] group-hover:brightness-110"
             />
             <ImageShutter />
             <span
@@ -1917,16 +1659,9 @@ function FeaturedProjects({
               aria-hidden="true"
               className="directional-wash bg-[var(--accent)]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/20" />
-            <FrameRegister
-              index={String(index + 1).padStart(2, "0")}
-              label={`${item.category} / ${item.year}`}
-              quiet
-            />
             {featuredStoryRoutes[item.id] ? (
               <Link
                 to={`/projects/${featuredStoryRoutes[item.id]}`}
-                data-cursor-label="Read story"
                 className="absolute inset-0 z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-white"
                 aria-label={`Read the ${item.title} case study`}
               />
@@ -1934,17 +1669,16 @@ function FeaturedProjects({
               <button
                 type="button"
                 onClick={() => onOpen(item.id)}
-                data-cursor-label="View"
                 className="absolute inset-0 z-10 cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-white"
                 aria-label={`View ${item.title}`}
               />
             )}
-            <figcaption className="pointer-events-none absolute inset-x-6 bottom-6 z-20 flex items-end justify-between gap-5 pl-5 md:inset-x-8 md:bottom-8 md:pl-6">
+            <figcaption className="pointer-events-none relative z-20 mt-4 flex items-end justify-between gap-3">
               <div>
-                <span className={eyebrow}>
+                <span className={`${eyebrow} media-label`}>
                   {item.category} / {item.year}
                 </span>
-                <h3 className="mt-3 max-w-2xl font-display text-[clamp(36px,5vw,76px)] leading-[.9] tracking-[-.05em]">
+                <h3 className="mt-3 max-w-2xl font-display text-[clamp(26px,2.8vw,46px)] leading-[.9] tracking-[-.05em]">
                   {item.title}
                 </h3>
               </div>
@@ -1961,44 +1695,30 @@ function FeaturedProjects({
 
 function EditorialProject({
   item,
-  index,
   onPlay,
   onView,
 }: {
   item: Project;
-  index: number;
   onPlay?: () => void;
   onView?: () => void;
 }) {
-  const layouts = [
-    "col-span-2 md:col-span-5 md:row-span-2",
-    "col-span-1 md:col-span-3 md:row-span-2",
-    "col-span-1 md:col-span-4 md:row-span-2",
-    "col-span-2 md:col-span-4 md:row-span-2",
-    "col-span-1 md:col-span-3 md:row-span-2",
-    "col-span-1 md:col-span-5 md:row-span-2",
-    "col-span-2 md:col-span-6 md:row-span-3",
-    "col-span-2 md:col-span-6 md:row-span-3",
-  ];
   const action = onPlay ?? onView;
   return (
-    <figure
-      className={`${layouts[index % layouts.length] ?? layouts[0]} archive-tile group relative m-0 min-h-[270px] overflow-hidden bg-[#222] sm:min-h-[340px] md:min-h-0`}
-    >
+    <figure className="archive-tile group relative" style={photoStyle(item)}>
       <img
+        width={item.width}
+        height={item.height}
         src={item.image}
         alt={item.alt}
         loading="lazy"
         decoding="async"
-        className="h-full w-full object-cover transition-transform duration-700 ease-out md:group-hover:scale-[1.025]"
+        className="h-auto max-h-[80svh] w-full object-contain transition-[filter] group-hover:brightness-110"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
       {action && (
         <button
           type="button"
           onClick={action}
-          data-cursor-label="View"
-          className={`absolute inset-0 z-10 ${onPlay ? "cursor-pointer" : "cursor-zoom-in"}`}
+          className={`absolute inset-0 z-10 focus-visible:outline-offset-[-4px] ${onPlay ? "cursor-pointer" : "cursor-zoom-in"}`}
           aria-label={`${onPlay ? "Play" : "View"} ${item.title}`}
         >
           {onPlay && (
@@ -2008,12 +1728,12 @@ function EditorialProject({
           )}
         </button>
       )}
-      <figcaption className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex items-end justify-between md:inset-x-5 md:bottom-5">
+      <figcaption className="pointer-events-none relative z-20 mt-3 flex items-end justify-between gap-2">
         <div>
-          <span className="text-[11px] uppercase tracking-[.13em] text-white/75">
+          <span className="media-label text-xs uppercase tracking-[.13em]">
             {item.category}
           </span>
-          <h3 className="mt-1 max-w-28 font-display text-xl leading-none md:mt-2 md:max-w-none md:text-3xl">
+          <h3 className="mt-1 wrap-anywhere font-display text-xl leading-none md:mt-2 md:max-w-none md:text-3xl">
             {item.title}
           </h3>
         </div>
@@ -2032,9 +1752,9 @@ function EditorialProject({
 function InquirySection() {
   const [status, setStatus] = useState("");
   const fieldClass =
-    "min-h-12 w-full border-b border-white/25 bg-transparent py-3 text-sm text-white outline-none transition-colors placeholder:text-[#66625c] focus:border-[var(--accent)]";
+    "min-h-12 w-full min-w-0 border-b border-white/25 bg-transparent py-3 text-base text-white transition-colors placeholder:text-[#aaa69d] focus:border-[var(--accent)] md:pointer-fine:text-sm";
   const labelClass =
-    "text-[10px] font-medium uppercase tracking-[.16em] text-[#aaa69d]";
+    "text-xs font-medium uppercase tracking-[.16em] text-[#aaa69d]";
 
   const submitInquiry = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -2064,39 +1784,30 @@ function InquirySection() {
       ].join("\n"),
     );
 
-    setStatus("Your email application is opening with the project details.");
+    setStatus("Email draft requested.");
     window.location.href = `mailto:camarashawnjames@gmail.com?subject=${subject}&body=${body}`;
   };
 
   return (
     <section
       id="inquiry"
+      tabIndex={-1}
+      aria-labelledby="inquiry-heading"
       className="relative overflow-hidden border-b border-white/15 bg-[#181311] py-20 md:py-28"
     >
-      <div aria-hidden="true" className="absolute -right-24 -top-24 size-[420px] rounded-full border border-[var(--accent)]/30" />
-      <div aria-hidden="true" className="absolute -right-8 top-16 size-52 rounded-full border border-white/10" />
-      <div className={`${wrap} relative grid gap-14 md:grid-cols-[.8fr_1.2fr] md:gap-24`}>
+      <div className={`${wrap} grid gap-10 md:grid-cols-[.8fr_1.2fr] md:gap-20`}>
         <div data-reveal-group>
-          <span data-reveal-item className={eyebrow}>
-            Start a project
-          </span>
           <h2
+            id="inquiry-heading"
             data-motion-text="words"
-            aria-label="Tell me what you want to make."
+            aria-label="Start a project"
             className="mt-5 max-w-xl font-display text-[clamp(48px,6.7vw,96px)] leading-[.9] tracking-[-.055em]"
           >
-            <MotionWords text="Tell me what you want to make." />
+            <MotionWords text="Start a project" />
           </h2>
           <p data-reveal-item className="mt-7 max-w-md text-sm leading-7 text-[#b7b0a8]">
-            Share the format, timing, location, and expected deliverables. The
-            form prepares a complete email in your default mail application.
+            Tell me what you’re planning, where it’s happening and what you need me to deliver.
           </p>
-          <div data-reveal-item className="mt-10 flex items-center gap-5 text-[10px] uppercase tracking-[.16em] text-[#918b82]">
-            <span className="grid size-11 place-items-center rounded-full border border-[var(--accent)] text-[var(--accent)]">
-              01
-            </span>
-            Quezon City / Available for freelance work
-          </div>
         </div>
 
         <form onSubmit={submitInquiry} className="grid gap-x-8 gap-y-7 md:grid-cols-2">
@@ -2166,17 +1877,27 @@ function InquirySection() {
               placeholder="What are you making, and what should be delivered?"
             />
           </label>
-          <div className="flex flex-col items-start gap-4 md:col-span-2 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-start gap-x-5 gap-y-3 md:col-span-2">
             <button
               type="submit"
+              aria-describedby="inquiry-email-help"
               data-magnetic
               className={`${button} frame-button bg-[var(--paper)] text-[var(--ink)]`}
             >
               Prepare inquiry <ArrowUpRight size={15} />
             </button>
-            <p aria-live="polite" className="text-xs text-[#aaa69d]">
-              {status}
-            </p>
+            <div className="max-w-full text-xs leading-5 text-[#c9c5bd]">
+              <p id="inquiry-email-help">
+                Opens a prefilled email draft in your default mail app. You must send it yourself.
+              </p>
+              <a
+                className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-white"
+                href="mailto:camarashawnjames@gmail.com"
+              >
+                Email camarashawnjames@gmail.com directly
+              </a>
+              <p aria-live="polite">{status}</p>
+            </div>
           </div>
         </form>
       </div>
@@ -2198,17 +1919,17 @@ function Footer() {
             decoding="async"
             className="h-16 w-32 object-contain"
           />
-          <p className="mt-4 font-display italic text-[#79766f]">
+          <p className="mt-4 font-display italic text-[#aaa69d]">
             Photography, video, editing, and design.
           </p>
         </div>
-        <div className="flex min-w-0 flex-col gap-2 break-words text-xs text-[#aaa69d]">
+        <div className="flex min-w-0 flex-col gap-1 break-words text-xs text-[#aaa69d]">
           <span className={eyebrow}>Contact</span>
-          <a href="mailto:camarashawnjames@gmail.com">
+          <a className="flex min-h-11 items-center wrap-anywhere" href="mailto:camarashawnjames@gmail.com">
             camarashawnjames@gmail.com
           </a>
-          <a href="mailto:aghimuanfilms@gmail.com">aghimuanfilms@gmail.com</a>
-          <a href="tel:+639995606454">+63 999 560 6454</a>
+          <a className="flex min-h-11 items-center wrap-anywhere" href="mailto:aghimuanfilms@gmail.com">aghimuanfilms@gmail.com</a>
+          <a className="flex min-h-11 items-center" href="tel:+639995606454">+63 999 560 6454</a>
         </div>
         <div className="flex flex-col gap-2 text-xs text-[#aaa69d]">
           <span className={eyebrow}>Location</span>
@@ -2217,19 +1938,19 @@ function Footer() {
         </div>
         <div>
           <span className={eyebrow}>Links</span>
-          <div className="mt-4 flex flex-col items-start gap-3 text-xs text-[#aaa69d]">
+          <div className="mt-2 flex flex-col items-start text-xs text-[#aaa69d]">
             {socials.map(([label, href]) => (
               <a
                 key={label}
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
                 rel={href.startsWith("http") ? "noreferrer" : undefined}
-                className="hover:text-white"
+                className="inline-flex min-h-11 min-w-11 items-center hover:text-white"
               >
                 {label}
               </a>
             ))}
-            <a href={cv} download className="hover:text-white">
+            <a href={cv} download className="inline-flex min-h-11 items-center hover:text-white">
               Download CV
             </a>
           </div>
@@ -2242,7 +1963,7 @@ function Footer() {
         </a>
       </div>
       <div
-        className={`${wrap} flex justify-between border-t border-white/15 py-4 text-[9px] uppercase tracking-[.12em] text-[#aaa69d]`}
+        className={`${wrap} flex flex-wrap justify-between gap-2 border-t border-white/15 py-4 text-xs uppercase tracking-[.12em] text-[#aaa69d]`}
       >
         <span>© {new Date().getFullYear()} Aghimuan Creatives</span>
         <span>Quezon City, Philippines</span>

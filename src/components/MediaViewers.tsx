@@ -1,7 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useModalLayer } from "../hooks/useModalLayer";
+
+type ViewerImage = {
+  src: string;
+  alt: string;
+  label: string;
+  counter: string;
+  total: number;
+};
 
 export function ImageViewer({
   src,
@@ -12,16 +20,13 @@ export function ImageViewer({
   onClose,
   onPrevious,
   onNext,
-}: {
-  src: string;
-  alt: string;
-  label: string;
-  counter: string;
-  total: number;
+}: ViewerImage & {
   onClose: () => void;
   onPrevious: () => void;
   onNext: () => void;
 }) {
+  const [displayed, setDisplayed] = useState<ViewerImage>();
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const closeButton = useRef<HTMLButtonElement>(null);
   const dialog = useModalLayer<HTMLDivElement>({
     active: true,
@@ -29,21 +34,46 @@ export function ImageViewer({
     initialFocusRef: closeButton,
   });
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowLeft") onPrevious();
-      if (event.key === "ArrowRight") onNext();
+  useLayoutEffect(() => {
+    const image = new Image();
+    let current = true;
+    setStatus("loading");
+    image.src = src;
+    image.decode().then(
+      () => {
+        if (!current) return;
+        setDisplayed({ src, alt, label, counter, total });
+        setStatus("ready");
+      },
+      () => {
+        if (current) setStatus("error");
+      },
+    );
+    return () => {
+      current = false;
     };
+  }, [src, alt, label, counter, total]);
+
+  const handleArrow = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      if (event.key === "ArrowLeft") onPrevious();
+      else onNext();
+    }
+  });
+
+  useLayoutEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => handleArrow(event);
     addEventListener("keydown", onKeyDown);
     return () => removeEventListener("keydown", onKeyDown);
-  }, [onPrevious, onNext]);
+  }, []);
 
   return createPortal(
     <div
       ref={dialog}
       role="dialog"
       aria-modal="true"
-      aria-label={`Viewing ${alt}`}
+      aria-label={displayed ? `Viewing ${displayed.alt}` : "Image viewer"}
       tabIndex={-1}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/95 p-5 md:p-10"
       onClick={onClose}
@@ -72,19 +102,29 @@ export function ImageViewer({
         <ArrowLeft size={21} />
       </button>
       <figure
-        className="relative m-0 flex h-full w-full max-w-6xl flex-col items-center justify-center"
+        className="relative m-0 flex h-full w-full max-w-6xl flex-col items-center justify-center gap-3"
         onClick={(event) => event.stopPropagation()}
       >
-        <img
-          src={src}
-          alt={alt}
-          className="max-h-[calc(100vh-9rem)] max-w-full object-contain"
-        />
-        <figcaption className="mt-4 flex w-full items-center justify-between text-[10px] uppercase tracking-[.18em] text-white/80">
-          <span>{label}</span>
-          <span>
-            {counter} / {String(total).padStart(2, "0")}
-          </span>
+        {displayed && (
+          <img
+            src={displayed.src}
+            alt={displayed.alt}
+            className="min-h-0 max-h-[calc(100dvh-9rem)] max-w-full object-contain"
+          />
+        )}
+        <figcaption className="w-full max-w-full text-xs text-white/80">
+          {displayed && (
+            <div className="flex items-center justify-between gap-3 uppercase tracking-[.18em]">
+              <span>{displayed.label}</span>
+              <span className="shrink-0">
+                {displayed.counter} / {String(displayed.total).padStart(2, "0")}
+              </span>
+            </div>
+          )}
+          <p role="status" className="mx-auto min-h-5 max-w-[calc(100%-6rem)] text-center">
+            {status === "loading" && "Loading image…"}
+            {status === "error" && "Image could not load. Choose another image or close the viewer."}
+          </p>
         </figcaption>
       </figure>
       <button
@@ -155,7 +195,7 @@ export function VideoViewer({
           preload="metadata"
           className="min-h-0 max-h-[calc(100vh-6rem)] max-w-full bg-black object-contain"
         />
-        <figcaption className="mt-3 text-[10px] uppercase tracking-[.18em] text-white/70">
+        <figcaption className="mt-3 text-xs uppercase tracking-[.18em] text-white/70">
           {title} · 1080p
         </figcaption>
       </figure>

@@ -120,27 +120,28 @@ export function useNavigationLayers() {
     [location.search, navigateLayer],
   );
 
-  const replaceOverlay = useCallback(
-    (nextOverlay: OverlayState) => {
-      const params = new URLSearchParams(location.search);
-      const historyState = readLayerHistoryState(location.state);
-      params.delete("menu");
-      params.set("overlay", nextOverlay.kind);
-      params.set("id", nextOverlay.id);
-      if (nextOverlay.kind === "image") {
-        params.set("source", nextOverlay.source);
-      } else {
-        params.delete("source");
-      }
-      navigateLayer(toSearchString(params), {
-        replace: true,
-        ...(historyState?.layerEntry === "overlay"
-          ? { state: { layerEntry: "overlay" as const } }
-          : {}),
-      });
-    },
-    [location.search, location.state, navigateLayer],
-  );
+  const stepImageOverlay = (
+    source: ImageViewerSource,
+    images: ReadonlyArray<{ id: string }>,
+    offset: -1 | 1,
+  ) => {
+    // Browser history updates before React renders the requested image.
+    const search = window.location.search;
+    const current = parseOverlay(search);
+    if (current?.kind !== "image" || current.source !== source) return;
+    const index = images.findIndex((image) => image.id === current.id);
+    if (index < 0) return;
+
+    const nextImage = images[(index + offset + images.length) % images.length];
+    if (!nextImage) return;
+    const params = new URLSearchParams(search);
+    params.set("id", nextImage.id);
+    const historyState = readLayerHistoryState(location.state);
+    navigateLayer(toSearchString(params), {
+      replace: true,
+      ...(historyState?.layerEntry === "overlay" ? { state: historyState } : {}),
+    });
+  };
 
   const openMenu = useCallback(() => {
     const params = new URLSearchParams(location.search);
@@ -178,7 +179,7 @@ export function useNavigationLayers() {
     menuOpen,
     hasLayer,
     openOverlay,
-    replaceOverlay,
+    stepImageOverlay,
     openMenu,
     closeLayer,
     clearLayer,
